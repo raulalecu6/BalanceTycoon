@@ -1,4 +1,4 @@
-# Balance Tycoon — Documento de diseño (versión 0.4, 8 de diciembre de 2026)
+# Balance Tycoon — Documento de diseño (versión 0.5, 8 de diciembre de 2026)
 
 > **Título provisional.** El nombre definitivo, el identificador de la aplicación en Google Play y la marca quedan pendientes de decidir y de comprobar en la OEPM[^oepm] y en la propia tienda (ver apartado 18).
 
@@ -9,6 +9,8 @@
 > **Novedades de la versión 0.3.** Más jugabilidad, aspecto y sonido: consultas de **asiento completo** (debe y haber), **clientes VIP**, **temporadas** del calendario fiscal, **imprevistos** (averías, gripe y jornadas de networking), **traspaso de la gestoría** con puntos de experiencia (prestigio), **música y efectos de sonido** propios, vibración y una torre con más vida (noche según la hora real, coches, clientes haciendo cola y decoración que mejora con cada local).
 
 > **Novedades de la versión 0.4.** **Plantilla con personalidad** (trabajadores con nombre, perfil, antigüedad, contrato, vacaciones y despidos con indemnización según el Estatuto de los Trabajadores), **modo práctica** con los módulos del ciclo y diplomas que mejoran la gestoría, **20 consultas nuevas** y una fuente propia, «Balance Pixel», en la que las cifras se leen sin confusión.
+
+> **Novedades de la versión 0.5.** Para que el juego se entienda en pocos minutos y con conocimientos básicos de contabilidad: **dos modos de juego** (sencillo y experto), **diez objetivos guiados** que hacen de tutorial, **pistas** en las consultas, consultas **muy básicas** al principio sin perder reputación al fallar y un **resumen** de las cuentas con cada cifra explicada.
 
 ---
 
@@ -50,6 +52,27 @@ Los juegos idle de empresas, como *AdVenture Capitalist* o *Tiny Tower*, han dem
 - **Bucle contable (horas):** cierres mensuales (nóminas, alquiler, suministros y amortizaciones), trimestrales (IVA, retenciones y seguro) y anuales (Impuesto sobre Sociedades y reparto del resultado), con temporadas en las que cada departamento tiene más trabajo.
 - **Bucle de prestigio (días):** cuando la gestoría ya es grande, se puede traspasar y fundar otra desde cero con puntos de experiencia que aceleran toda la partida siguiente.
 
+### 3.1 Modo sencillo y modo experto
+
+Al empezar una partida, el jugador elige el modo. Se puede cambiar en cualquier momento desde los ajustes sin perder la partida.
+
+| | 🌱 Modo sencillo | 🎓 Modo experto |
+|---|---|---|
+| Pestañas | Oficina, Clientes, Práctica y Cuentas | Oficina, Plantilla, Equipos, Clientes, Cuentas y Práctica |
+| Contratar | Un botón en la fila del departamento: entra el mejor candidato con contrato indefinido | Tres currículos al mes, contrato indefinido o temporal |
+| Mejorar | Un botón «Mejorar» que compra la mejora más barata entre formación y ordenadores; el programa de gestión, en el diálogo de locales (🏢) | Formación, equipos y programa de gestión por separado |
+| Vacaciones y despidos | Automáticas; sin despidos | Las programa el jugador; despidos objetivo e improcedente |
+| Imprevistos y clientes VIP | No hay (solo las temporadas, que no exigen nada) | Averías, gripe, networking y clientes VIP |
+| Junta de socios | Automática: todo el beneficio a reservas el 1 de enero | Decide el jugador entre reservas y dividendos |
+| Fallar una consulta | No quita reputación | Quita 3 puntos desde el tercer tipo de cliente |
+| Pistas | Gratis | Se cobra la mitad de los honorarios |
+
+La contabilidad es la misma en los dos modos: los asientos, los impuestos y los informes no cambian; el modo sencillo solo quita decisiones y pantallas.
+
+### 3.2 Objetivos guiados
+
+En lugar de un tutorial aparte, una tarjeta encima de los departamentos propone un objetivo cada vez, explica dónde se hace y premia con reputación al cumplirlo: tramitar el primer expediente tocando la planta, conseguir más clientes, contratar, responder una consulta, llegar a 10 clientes, abrir Laboral, mejorar un departamento, aprobar un tema del modo práctica, llegar a 75 de reputación y mudarse a la plaza. Al terminar, el juego avisa de que ya se domina lo básico.
+
 ---
 
 ## 4. Pantalla principal: la torre
@@ -65,7 +88,7 @@ La pantalla principal es un edificio en corte dibujado en pixel art, inspirado e
 - **Interacción:** tocar una planta sin trabajadores tramita un expediente; tocar una planta cerrada la abre; tocar la recepción lleva a las consultas. Al terminar expedientes salen monedas flotantes con los honorarios.
 - **Panel inferior:** lista de departamentos con nivel, facturación por segundo, barra de progreso y botón de ampliar (×1, ×10 o máximo).
 
-Navegación inferior: **Oficina**, **Plantilla**, **Equipos**, **Clientes** y **Cuentas** (diario, mayor, PyG, balance e impuestos). Sobre la lista de departamentos aparece una fila de avisos (temporadas, imprevistos y clientes VIP) que se pueden tocar para ver el detalle y actuar.
+Navegación inferior: **Oficina**, **Plantilla**, **Equipos**, **Clientes**, **Cuentas** (resumen, diario, mayor, PyG, balance e impuestos) y **Práctica**; en el modo sencillo, solo Oficina, Clientes, Práctica y Cuentas. La sección **Resumen** de Cuentas muestra los ingresos, los gastos (plantilla, alquiler y otros, amortización), el beneficio del año, el dinero en el banco, lo que deben los clientes y lo que se debe a Hacienda y a la Seguridad Social, cada cifra con una frase que la explica, y los últimos asientos. Sobre la lista de departamentos aparece una fila de avisos (temporadas, imprevistos y clientes VIP) que se pueden tocar para ver el detalle y actuar.
 
 ---
 
@@ -140,9 +163,10 @@ Cada trabajador tiene **30 días naturales** al año (art. 38 ET), proporcionale
 | 🏦 Grandes empresas | 2.500 | ×3,2 | 100% a 60 días |
 | 💎 Grupos y grandes patrimonios | 6.500 | ×4,5 | 100% a 60 días |
 
-- **Consultas:** cada dos días contables llega una consulta de un cliente ficticio (máximo seis pendientes). Hay **61 consultas** repartidas por departamento y tipo de cliente: tipos de IVA, modelos 130, 111, 303, 347, 349, 202 y 190, recargo de equivalencia, SII, alta en la Seguridad Social, indemnizaciones, registro de jornada, cuentas del PGC, plazos de las cuentas anuales, capital mínimo de la S.L. y la S.A., reserva legal, causas de disolución, tipos del IS, ratios de liquidez, fondo de maniobra, leasing, punto muerto, VAN, Impuesto sobre el Patrimonio, base del ahorro, traspasos de fondos, donaciones y exención de dividendos. La 0.4 añade facturas simplificadas en hostelería, alquiler de vivienda, vacaciones, contrato fijo discontinuo, periodificación de gastos, variación de existencias, sociedad unipersonal, responsabilidad de los administradores, ratio de endeudamiento, rentabilidad económica, planes de pensiones y tributación de las ganancias en bolsa.
+- **Consultas:** cada dos días contables llega una consulta de un cliente ficticio (máximo seis pendientes). Hay **71 consultas** de opción múltiple repartidas por departamento y tipo de cliente: tipos de IVA, modelos 130, 111, 303, 347, 349, 202 y 190, recargo de equivalencia, SII, alta en la Seguridad Social, indemnizaciones, registro de jornada, cuentas del PGC, plazos de las cuentas anuales, capital mínimo de la S.L. y la S.A., reserva legal, causas de disolución, tipos del IS, ratios de liquidez, fondo de maniobra, leasing, punto muerto, VAN, Impuesto sobre el Patrimonio, base del ahorro, traspasos de fondos, donaciones y exención de dividendos. La 0.4 añade facturas simplificadas en hostelería, alquiler de vivienda, vacaciones, contrato fijo discontinuo, periodificación de gastos, variación de existencias, sociedad unipersonal, responsabilidad de los administradores, ratio de endeudamiento, rentabilidad económica, planes de pensiones y tributación de las ganancias en bolsa. La 0.5 añade **ocho consultas básicas** para el primer tipo de cliente (debe y haber del banco, qué es el activo y el pasivo, el IVA general, el IVA cobrado como deuda con Hacienda, gasto o ingreso, sueldo bruto y alta como autónomo) y sube al segundo nivel las que exigen conocer modelos, plazos o retenciones (130, 111, plazo del IVA, retención de profesionales y periodificación).
+- **Pistas:** cada consulta admite una pista: en las de opción múltiple tacha dos respuestas incorrectas; en las de asiento rellena las cuentas del debe. Es gratis en el modo sencillo; en el experto, acertar con pista cobra la mitad.
 - **Bien resuelta:** se factura la consulta (unos 90 segundos de facturación), suma 3 puntos de reputación más el nivel del cliente y alarga la racha (+2% de honorarios por acierto, hasta +20%).
-- **Mal resuelta:** la rectificación es gratuita y se pierden 3 puntos.
+- **Mal resuelta:** la rectificación es gratuita y se pierden 3 puntos, salvo con los dos primeros tipos de cliente (autónomos y comercios) o en el modo sencillo, en los que fallar no resta reputación.
 - **Sin responder:** a los diez días la resuelve el equipo a mitad de precio y suma 1 punto, de forma que la partida también avanza mientras el jugador está fuera.
 - **Patrimonio gestionado:** indicador que multiplica el número de clientes por el patrimonio medio de su tipo.
 
@@ -152,7 +176,7 @@ Un 35% de las consultas son **asientos completos**: el cliente describe una oper
 
 - **Recompensa:** honorarios ×1,5 y 2 puntos más de reputación que una consulta de opción múltiple.
 - **Importes variables:** cada vez que llega una consulta se sortea una base distinta dentro de un rango, y las líneas se calculan con su porcentaje (IVA, retenciones, Seguridad Social…), de modo que el asiento siempre cuadra.
-- **Catálogo (34 asientos):**
+- **Catálogo (37 asientos):** los del primer tipo de cliente tienen como mucho tres líneas, y hay tres de solo dos líneas sin IVA para empezar: sacar dinero del banco a la caja (570 a 572), pagar a un proveedor (400 a 572) y cobrar en efectivo a un cliente (570 a 430). La nómina completa pasa al tercer tipo de cliente.
 
 | Departamento | Operaciones | Asientos |
 |---|---|---|
@@ -315,27 +339,28 @@ Se usará Google AdMob con el SDK de consentimiento UMP (obligatorio en la UE) y
 
 ## 16. Arquitectura técnica
 
-- **Módulo `core` (Kotlin puro):** plan de cuentas, libro diario y mayor, informes, reglas fiscales, catálogo (departamentos, locales, tipos de cliente, equipos, software), consultas, motor del juego, jugador automático y guardado. Se prueba con JUnit sin emulador (47 tests y una simulación de equilibrio).
+- **Módulo `core` (Kotlin puro):** plan de cuentas, libro diario y mayor, informes, reglas fiscales, catálogo (departamentos, locales, tipos de cliente, equipos, software), consultas, motor del juego, jugador automático y guardado. Se prueba con JUnit sin emulador (56 tests y una simulación de equilibrio).
 - **Módulo `app` (Android):** Jetpack Compose con un tema propio (paneles verde petróleo, botones menta, fuente Balance Pixel). La torre se dibuja con `Canvas` en «píxeles de juego», sin imágenes externas.
 - **Sonido:** `SoundPool` para los efectos y `MediaPlayer` para la música, con los archivos OGG en `res/raw`.
 - **Fuente:** `tools/fuente_cifras.py` (con fontTools) genera «Balance Pixel» a partir de Pixelify Sans, fijada en su peso normal, y de las cifras de VT323, escaladas a la misma altura.
-- **Guardado:** JSON propio en el almacenamiento interno. La versión 4 del formato carga las partidas de la 0.2 y la 0.3 (a los trabajadores sin nombre se les asigna uno con perfil cumplidor); la del prototipo 0.1 no es compatible y se guarda aparte.
+- **Guardado:** JSON propio en el almacenamiento interno. La versión 5 del formato carga las partidas de la 0.2 a la 0.4 (siguen en el modo experto, sin objetivos guiados; a los trabajadores sin nombre se les asigna uno con perfil cumplidor); la del prototipo 0.1 no es compatible y se guarda aparte.
 - **Integración continua:** GitHub Actions ejecuta los tests, compila el APK, lo publica en la release «ultima-version» y lo prueba en un emulador Android 14, del que publica capturas en la release «capturas».
 
 ---
 
 ## 17. Hoja de ruta
 
-| Bloque | 0.2 | 0.3 | 0.4 (actual) | 1.0 (publicación) |
-|---|---|---|---|---|
-| Edificio | 6 departamentos, 5 locales | Noche real, coches, cola de clientes, decoración por local, confeti | Cada trabajador con su aspecto; mesas de vacaciones | Decoración comprable y mascotas |
-| Consultas | 49 de opción múltiple | + 26 de asiento completo y clientes VIP | 61 de opción múltiple y 34 de asiento | 150 o más y modo profesor |
-| Aprendizaje | — | — | Modo práctica: 4 módulos, 12 temas, ejercicios de cálculo y diplomas | Más módulos y estadísticas por tema |
-| Eventos | — | 6 temporadas y 4 imprevistos | Igual | Más imprevistos (inspección, subvenciones) |
-| Plantilla | Contratar y formar | Igual | Perfiles, antigüedad, contratos, vacaciones y despidos con indemnización | Bajas médicas y permisos |
-| Progresión | Reputación y mudanzas | Traspaso con puntos de experiencia | Diplomas que se conservan al traspasar | Logros y mejoras permanentes |
-| Monetización | Punto de enganche simulado | Igual | Igual | AdMob, UMP y Play Billing |
-| Sonido | — | Música, efectos y vibración propios | Igual | Más pistas (una por local) |
+| Bloque | 0.2 | 0.3 | 0.4 | 0.5 (actual) | 1.0 (publicación) |
+|---|---|---|---|---|---|
+| Accesibilidad | — | — | Cifras legibles | Modo sencillo, objetivos guiados, pistas y resumen de cuentas | Tutorial con indicaciones sobre la pantalla |
+| Edificio | 6 departamentos, 5 locales | Noche real, coches, cola de clientes, decoración por local, confeti | Cada trabajador con su aspecto; mesas de vacaciones | Igual | Decoración comprable y mascotas |
+| Consultas | 51 de opción múltiple | + 26 de asiento completo y clientes VIP | 63 de opción múltiple y 34 de asiento | 71 y 37, con básicas al principio | 150 o más y modo profesor |
+| Aprendizaje | — | — | Modo práctica: 4 módulos, 12 temas y diplomas | Igual | Más módulos y estadísticas por tema |
+| Eventos | — | 6 temporadas y 4 imprevistos | Igual | Solo en el modo experto | Más imprevistos (inspección, subvenciones) |
+| Plantilla | Contratar y formar | Igual | Perfiles, antigüedad, contratos, vacaciones y despidos | Contratar y mejorar en un toque (sencillo) | Bajas médicas y permisos |
+| Progresión | Reputación y mudanzas | Traspaso con puntos de experiencia | Diplomas que se conservan al traspasar | Igual | Logros y mejoras permanentes |
+| Monetización | Punto de enganche simulado | Igual | Igual | Igual | AdMob, UMP y Play Billing |
+| Sonido | — | Música, efectos y vibración propios | Igual | Igual | Más pistas (una por local) |
 
 ---
 

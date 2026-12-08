@@ -6,7 +6,9 @@ La versión 0.3 añade consultas de asiento completo (debe y haber), clientes VI
 
 La versión 0.4 da nombre, perfil, contrato y vacaciones a cada trabajador (con despidos e indemnizaciones según el Estatuto de los Trabajadores), añade un modo práctica con los módulos del ciclo y 20 consultas nuevas.
 
-Autor: Raúl Marian Alecu. Versión 0.4 (8 de diciembre de 2026).
+La versión 0.5 añade un modo sencillo, pensado para quien empieza con la contabilidad, junto al modo experto, además de objetivos guiados, pistas y un resumen de las cuentas.
+
+Autor: Raúl Marian Alecu. Versión 0.5 (8 de diciembre de 2026).
 
 ## Descargar el APK de prueba
 

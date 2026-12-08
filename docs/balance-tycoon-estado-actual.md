@@ -1,13 +1,14 @@
-# Balance Tycoon — Estado actual (versión 0.4, 8 de diciembre de 2026)
+# Balance Tycoon — Estado actual (versión 0.5, 8 de diciembre de 2026)
 
 Este documento sirve para continuar el desarrollo en un chat nuevo sin perder nada. El diseño completo está en `balance-tycoon-gdd.md`.
 
 ## Qué hay hecho
 
-- **Rediseño 0.2:** la empresa del jugador es una **gestoría** con seis departamentos (una planta cada uno), trabajadores, formación, equipos informáticos, programa de gestión, cinco locales, seis tipos de cliente según la reputación y 49 consultas reales de clientes.
+- **Rediseño 0.2:** la empresa del jugador es una **gestoría** con seis departamentos (una planta cada uno), trabajadores, formación, equipos informáticos, programa de gestión, cinco locales, seis tipos de cliente según la reputación y 51 consultas reales de clientes.
 - **Mejoras 0.3 (jugabilidad, aspecto y sonido):** 26 consultas de **asiento completo** (el jugador elige la cuenta de cada línea), **clientes VIP**, seis **temporadas** del calendario, cuatro **imprevistos** (VIP, avería, gripe y networking), **traspaso de la gestoría** con puntos de experiencia, **música y efectos** generados por código con ajustes de música, sonido y vibración, y una torre con noche según la hora real, coches, farolas, clientes en cola, decoración por local, confeti y botones que se hunden al pulsarlos.
 - **Mejoras 0.4 (plantilla y contenido educativo):** trabajadores con **nombre, perfil, antigüedad, contrato** (indefinido o temporal de seis meses) y **30 días de vacaciones**; contratación eligiendo entre tres currículos al mes; **despidos** objetivo (solo con pérdidas) e improcedente con indemnización (641) y finiquito con la nómina; **modo práctica** con 4 módulos del ciclo, 12 temas, ejercicios de cálculo con cifras aleatorias y diplomas (+5% por tema); **20 consultas nuevas** (12 de opción múltiple y 8 de asiento) y la fuente **Balance Pixel** (Pixelify Sans con las cifras de VT323).
-- **Motor (`core`)** en Kotlin puro: 47 tests en verde y una simulación de equilibrio con un jugador automático (`AutoPlayer`), que también prepara las partidas de demostración de las capturas.
+- **Mejoras 0.5 (más sencillo):** **modo sencillo** y **modo experto** que se eligen al empezar (y se cambian en Ajustes); **diez objetivos guiados** con premio de reputación; **pistas** en las consultas; **8 consultas básicas** y **3 asientos de dos líneas** para el primer tipo de cliente, con las difíciles subidas de nivel; fallar no quita reputación con los dos primeros tipos de cliente ni en el modo sencillo; sección **Resumen** en Cuentas. Catálogo actual: 71 consultas de opción múltiple y 37 de asiento.
+- **Motor (`core`)** en Kotlin puro: 56 tests en verde y una simulación de equilibrio con un jugador automático (`AutoPlayer`), que también prepara las partidas de demostración de las capturas.
 - **App Android (`app`)** con Jetpack Compose: torre en pixel art dibujada con `Canvas` (pantalla Oficina), pestañas Plantilla, Equipos, Clientes, Cuentas (diario, mayor, PyG, balance e impuestos) y Práctica, tema propio con la fuente Balance Pixel, textos en español e inglés.
 - **Repositorio y compilación automática:** https://github.com/raulalecu6/BalanceTycoon. Cada subida a `main` pasa los tests, compila el APK, lo publica en la release `ultima-version` y después lo prueba en un emulador Android 14 (Pixel 6) y publica capturas en la release `capturas`. El APK se firma con una clave de depuración fija (`app/debug.keystore`) para instalar cada versión encima de la anterior.
 - **Prototipo 0.1 probado en un móvil real** por el usuario (instala y funciona). La partida de la 0.1 no es compatible: al actualizar se guarda aparte (`partida-prototipo-0.1.json`) y se empieza de cero con un aviso.
@@ -17,7 +18,7 @@ Este documento sirve para continuar el desarrollo en un chat nuevo sin perder na
 1. Pedir a Claude que conecte el repositorio `raulalecu6/BalanceTycoon` (con permiso de escritura) y pasarle este documento.
 2. Los cambios se suben a `main`; GitHub Actions compila, publica el APK y saca capturas. Las capturas se descargan desde la release `capturas` (los artefactos de Actions no son accesibles desde la sesión de Claude).
 3. Para probar el motor sin red: compilador de Kotlin que trae Gradle (`/opt/gradle-*/lib/kotlin-compiler-embeddable-*.jar`) y JUnit 4 (`junit-4.13.2.jar` y `hamcrest-core-1.3.jar` de la misma carpeta). La simulación acepta `-Dsim.hours=N`.
-4. En la versión de pruebas, la actividad acepta estos extras para revisar la interfaz: `--ei tab N` (pestaña: 0 Oficina, 1 Plantilla, 2 Equipos, 3 Clientes, 4 Cuentas, 5 Práctica), `--ef night F` (0 = día, 1 = noche; si no se pasa, sigue la hora real), `--es candidates ID` (abre los currículos de un departamento), `--es practice TEMA` (empieza una sesión, p. ej. `gf_cred`) y `--ei demo_minutes N` (partida avanzada con el jugador automático; deja consultas pendientes, a ser posible una de asiento). Ejemplo: `adb shell am start -n com.alecu.balancetycoon/.MainActivity --ef night 0 --ei demo_minutes 150`.
+4. En la versión de pruebas, la actividad acepta estos extras para revisar la interfaz: `--ei tab N` (pestaña: 0 Oficina, 1 Plantilla, 2 Equipos, 3 Clientes, 4 Cuentas, 5 Práctica), `--ef night F` (0 = día, 1 = noche; si no se pasa, sigue la hora real), `--es candidates ID` (abre los currículos de un departamento), `--es practice TEMA` (empieza una sesión, p. ej. `gf_cred`), `--es mode simple|expert` (elige el modo; con `demo_minutes`, el de la partida de demostración) y `--ei demo_minutes N` (partida avanzada con el jugador automático; deja consultas pendientes, a ser posible una de asiento). Ejemplo: `adb shell am start -n com.alecu.balancetycoon/.MainActivity --ef night 0 --ei demo_minutes 150`.
 5. Para regenerar la música y los efectos: `python3 tools/generar_audio.py` (necesita NumPy y FFmpeg con libvorbis); escribe los OGG en `app/src/main/res/raw`.
 6. Para regenerar la fuente: `python3 tools/fuente_cifras.py` (necesita fontTools); lee `tools/fuentes/` y escribe `app/src/main/res/font/balance_pixel.ttf`.
 
@@ -33,10 +34,11 @@ BalanceTycoon/
 │       ├── game/               Catalog (departamentos, locales, clientes, equipos, software), Cases (consultas
 │       │                       de opción múltiple), EntryCases (consultas de asiento), Seasons (temporadas e
 │       │                       imprevistos), Staff (trabajadores, perfiles, candidatos e indemnizaciones),
-│       │                       Practice (modo práctica), GameState, GameEngine y AutoPlayer
+│       │                       Practice (modo práctica), Goals (modos y objetivos guiados), GameState,
+│       │                       GameEngine y AutoPlayer
 │       ├── i18n/               Textos bilingües (L, Lang)
 │       ├── money/              Importes en céntimos y redondeo (Money)
-│       ├── save/               JSON propio y guardado (Json, SaveCodec, formato 4)
+│       ├── save/               JSON propio y guardado (Json, SaveCodec, formato 5)
 │       └── tax/                IVA, retenciones, Seguridad Social, recargos e IS (TaxRules)
 │   └── src/test/kotlin/...     Tests (GameEngineTest, StaffAndPracticeTest…) y mediciones de equilibrio (EconomySimulation)
 ├── app/                        App Android (Compose)
@@ -69,11 +71,14 @@ BalanceTycoon/
 - **Traspaso (0.3):** desde el local 2 (Ciudad Real) y con 1 punto como mínimo. Puntos = ⌊√(honorarios totales en M€)⌋; ingresos × (1 + 0,10 × puntos). La nueva sociedad empieza el 1 de enero siguiente; el patrimonio neto pasa a `ownerWealth`.
 - **Plantilla (0.4):** `Worker` con perfil (`Trait`: cumplidor ×1, ágil ×1,2, veterano ×1,35, junior ×0,75, meticuloso, don de gentes), antigüedad (+4%/año, máx. +20%), contrato (`contractEnd` = 182 días si es temporal) y vacaciones (`vacationGranted`, `vacationLeft`, `vacationFrom`, `vacationUntil`). Candidatos deterministas a partir de `seedBase`, el mes y el número de contrataciones del departamento. Nómina devengada cada día (`payrollAccrued`) y finiquitos en `settlementGross`. Despido objetivo solo con pérdidas (`canDismissObjective`). Los ordenadores se cuentan aparte (`computers`).
 - **Modo práctica (0.4):** `Practice.topics` (12 temas, 4 módulos); sesiones de 8 preguntas (hasta 3 fijas y el resto de cálculo); aprobado con 6; `practiceBest` guarda la mejor nota y se conserva al traspasar.
+- **Modos (0.5):** `GameState.mode` (`SIMPLE` o `EXPERT`) y `modeChosen` (las partidas nuevas preguntan al abrirse). En el sencillo: sin `rollIncident` (ni VIP), reparto automático del resultado a reservas el 1 de enero, `forgivingMistakes()` siempre y pistas gratis; `improve(id)` compra la mejora más barata entre formación y equipos. `setMode` cierra los imprevistos y el reparto pendiente al pasar al sencillo.
+- **Objetivos (0.5):** `Goals.all` (10); `state.goalsDone`; `checkGoals()` se llama en cada vuelta del bucle del `GameViewModel` y da reputación. Las partidas anteriores y las que vienen de un traspaso empiezan con todos cumplidos.
+- **Pistas (0.5):** `PendingCase.hinted`; `hintHiddenOptions` (dos opciones erróneas) y `hintLines` (líneas del debe); `caseFee` cobra la mitad con pista en el experto.
 - **Límites por progreso:** puestos por planta según el local; nivel de equipos ≤ local + 1; formación ≤ tipo de cliente + 1; módulos de software según la reputación; locales según el tipo de cliente y su coste de obras.
 - **Gastos fijos mensuales:** nóminas devengadas por días con el sueldo de cada trabajador (SS empresa 32,15%, trabajador 6,50%, IRPF medio 12%) más el finiquito del mes, alquiler (621, retención del 19% en los locales de Tomelloso), suministros (628, según el local y la plantilla) y seguro trimestral exento (625).
 - **Amortización mensual:** ordenadores en 4 años (681/2817), obras del local en 10 años (681/2815) y software en 3 años (680/2806). Al renovar equipos o mudarse, baja con pérdida en 671.
 - **Fiscalidad:** igual que la 0.1 (IVA trimestral con compensación, modelos 111/115/123, seguros sociales domiciliados, IS con los tipos de la Ley 7/2024, reserva legal y límite de dividendos). El departamento fiscal de la propia gestoría presenta los modelos el último día sin recargo.
-- **Guardado:** `partida.json`, formato 4 (`SaveCodec.FORMAT_VERSION`), que lee los formatos 2 y 3 (a los trabajadores sin nombre se les asigna uno con perfil cumplidor). Partida de unos 109 KB tras 10 h de juego.
+- **Guardado:** `partida.json`, formato 5 (`SaveCodec.FORMAT_VERSION`), que lee los formatos 2 a 4 (siguen en el modo experto y sin objetivos; a los trabajadores sin nombre se les asigna uno con perfil cumplidor). Partida de unos 109 KB tras 10 h de juego.
 - **Sonido:** preferencias en `SharedPreferences` «ajustes» (`sonido`, `musica`, `vibracion`). La música suena a 0,35 de volumen y solo en primer plano.
 - **Versiones:** AGP 9.5.0, Gradle 9.6.0, Kotlin 2.4.0, Compose BOM 2026.08.00, compileSdk 37, targetSdk 36, minSdk 26.
 
@@ -117,11 +122,11 @@ BalanceTycoon/
 - Nombre definitivo, identificador de la app (`com.alecu.balancetycoon` es provisional) y marca.
 - Si el jugador elige el nombre de la gestoría y su avatar al empezar.
 - Recompensas de los anuncios y precio del Premium.
-- Ritmo de la partida, una vez jugada la 0.4.
+- Ritmo de la partida, una vez jugada la 0.5 (sobre todo en el modo sencillo).
 
-**Técnico (0.5)**
+**Técnico (0.6)**
 - Ajustar la interfaz y el ritmo con lo que el usuario vea en su móvil.
-- Tutorial de bienvenida (primeros pasos: tocar la planta, contratar, primera consulta, primer asiento, primera práctica).
+- Indicaciones sobre la propia pantalla (resaltar el botón del objetivo actual) y un glosario de términos contables al tocarlos.
 - Más temas del modo práctica (p. ej., cotización por horas extra, Impuesto sobre Sociedades, ratios) y estadísticas de fallos por tema.
 - Bajas médicas, permisos y horas extra en la plantilla.
 - Logros y mejoras permanentes que se compren con la experiencia.
