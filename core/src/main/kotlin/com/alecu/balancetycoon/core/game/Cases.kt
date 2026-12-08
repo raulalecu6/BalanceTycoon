@@ -56,7 +56,7 @@ object Cases {
             "Ordinary bread, bread flour, milk and eggs are basic necessities taxed at 4% (art. 91.Two.1 of the VAT Act).",
         ),
         c(
-            "f_130", "fiscal", 0, "🎨", "Lucía Sevilla, diseñadora gráfica", "Lucía Sevilla, graphic designer",
+            "f_130", "fiscal", 1, "🎨", "Lucía Sevilla, diseñadora gráfica", "Lucía Sevilla, graphic designer",
             "Estoy en estimación directa. ¿Qué modelo presento cada trimestre para el pago fraccionado del IRPF?",
             "I'm under the direct assessment method. Which form do I file each quarter for my income tax instalment?",
             listOf("Modelo 130" to "Form 130", "Modelo 303" to "Form 303", "Modelo 111" to "Form 111", "Modelo 200" to "Form 200"),
@@ -64,7 +64,7 @@ object Cases {
             "Form 130 is the income tax instalment for self-employed people under direct assessment: 20% of the year's cumulative net profit, minus withholdings and earlier instalments. It is not required if at least 70% of last year's income was subject to withholding. Form 303 is VAT, 111 is withholdings made and 200 is corporate tax.",
         ),
         c(
-            "f_plazo", "fiscal", 0, "🚲", "Bicicletas Pedalea (autónomo)", "Bicicletas Pedalea (self-employed)",
+            "f_plazo", "fiscal", 1, "🚲", "Bicicletas Pedalea (autónomo)", "Bicicletas Pedalea (self-employed)",
             "¿Hasta qué día puedo presentar el IVA del primer trimestre?",
             "What is the last day to file my first-quarter VAT return?",
             listOf("20 de abril" to "20 April", "30 de abril" to "30 April", "31 de marzo" to "31 March", "20 de mayo" to "20 May"),
@@ -72,7 +72,7 @@ object Cases {
             "Quarterly returns (303, 130, 111, 115) are filed from the 1st to the 20th of the month after the quarter. The exception is Q4, which runs until 30 January. If payment is by direct debit, the deadline is a few days earlier.",
         ),
         c(
-            "f_retencion", "fiscal", 0, "📐", "Elena Ruiz, arquitecta técnica", "Elena Ruiz, building surveyor",
+            "f_retencion", "fiscal", 1, "📐", "Elena Ruiz, arquitecta técnica", "Elena Ruiz, building surveyor",
             "Facturo 1.000 € a una constructora. Llevo cinco años de alta. ¿Qué retención de IRPF aplico?",
             "I'm invoicing a builder €1,000. I've been registered for five years. What income tax withholding applies?",
             listOf("15%" to "15%", "7%" to "7%", "19%" to "19%", "Ninguna" to "None"),
@@ -135,7 +135,7 @@ object Cases {
 
         // ───────────── Laboral ─────────────
         c(
-            "l_111", "laboral", 0, "💇", "Peluquería Rizos (autónoma con una empleada)", "Peluquería Rizos (self-employed, one employee)",
+            "l_111", "laboral", 1, "💇", "Peluquería Rizos (autónoma con una empleada)", "Peluquería Rizos (self-employed, one employee)",
             "¿Con qué modelo ingreso cada trimestre las retenciones de IRPF de la nómina de mi empleada?",
             "Which form do I use each quarter to pay the income tax withheld from my employee's payslips?",
             listOf("Modelo 111" to "Form 111", "Modelo 115" to "Form 115", "Modelo 130" to "Form 130", "Modelo 303" to "Form 303"),
@@ -463,6 +463,71 @@ object Cases {
             "With a holding of at least 5% for a year, dividends are exempt, but since 2021 5% is treated as non-deductible management expenses, so in practice the exemption is 95%.",
         ),
 
+        // ───────────── Básicas para empezar (0.5): sin necesidad de conocer modelos ni plazos ─────────────
+        c(
+            "b_debe_banco", "contable", 0, "🏦", "Kiosco La Esquina (autónomo)", "Kiosco La Esquina (self-employed)",
+            "Me han ingresado dinero en la cuenta del banco. ¿La cuenta 572 Bancos se anota en el debe o en el haber?",
+            "Money has come into my bank account. Is account 572 Bank recorded on the debit or the credit side?",
+            listOf("En el debe" to "On the debit side", "En el haber" to "On the credit side", "Depende del banco" to "It depends on the bank", "En ninguno de los dos" to "On neither side"),
+            "El banco es un activo (dinero que tienes). Las cuentas de activo aumentan por el debe y disminuyen por el haber; por eso, cuando entra dinero, se carga la 572.",
+            "The bank is an asset (money you have). Asset accounts increase on the debit side and decrease on the credit side, so when money comes in, 572 is debited.",
+        ),
+        c(
+            "b_activo", "contable", 0, "🧺", "Floristería Margarita (autónoma)", "Floristería Margarita (self-employed)",
+            "Mi asesor me habla del «activo» de mi negocio. ¿Qué es el activo?",
+            "My adviser talks about the «assets» of my business. What are assets?",
+            listOf("Los bienes y derechos que tiene el negocio" to "The goods and rights the business owns", "Las deudas del negocio" to "The business's debts", "El dinero que han puesto los socios" to "The money put in by the owners", "El beneficio del año" to "The year's profit"),
+            "Activo: lo que tienes (dinero, ordenadores, mercaderías, lo que te deben los clientes). Pasivo: lo que debes. Patrimonio neto: lo que es tuyo de verdad (activo − pasivo).",
+            "Assets: what you have (cash, computers, stock, what customers owe you). Liabilities: what you owe. Equity: what is really yours (assets − liabilities).",
+        ),
+        c(
+            "b_pasivo", "contable", 0, "📦", "Ferretería Lucas (autónomo)", "Ferretería Lucas (self-employed)",
+            "Le debo 300 € a un proveedor por una compra de tornillos. Eso, ¿qué es para mi negocio?",
+            "I owe a supplier €300 for a purchase of screws. What is that for my business?",
+            listOf("Pasivo: una deuda" to "A liability: a debt", "Activo: un derecho" to "An asset: a right", "Un ingreso" to "Income", "Patrimonio neto" to "Equity"),
+            "Lo que debes a otros es pasivo. La deuda con un proveedor de mercaderías va a la cuenta 400 Proveedores y desaparece cuando le pagas.",
+            "What you owe others is a liability. Debt to a supplier of goods goes to account 400 Suppliers and disappears when you pay.",
+        ),
+        c(
+            "b_iva_total", "fiscal", 0, "💻", "Informática Ortega (autónomo)", "Informática Ortega (self-employed)",
+            "Vendo un ordenador por 1.000 € más IVA al tipo general. ¿Cuánto cobro en total?",
+            "I sell a computer for €1,000 plus VAT at the standard rate. How much do I charge in total?",
+            listOf("1.210 €" to "€1,210", "1.100 €" to "€1,100", "1.040 €" to "€1,040", "1.000 €" to "€1,000"),
+            "El tipo general del IVA es el 21%: 1.000 € + 210 € de IVA = 1.210 €. Los 210 € no son tuyos: se los pagarás a Hacienda en la declaración del trimestre.",
+            "The standard VAT rate is 21%: €1,000 + €210 VAT = €1,210. The €210 is not yours: you pay it to the Tax Agency in the quarterly return.",
+        ),
+        c(
+            "b_iva_cobrado", "fiscal", 0, "🧾", "Peluquería Rizos (autónoma con una empleada)", "Peluquería Rizos (self-employed, one employee)",
+            "El IVA que cobro a mis clientas en cada factura, ¿qué es para mí?",
+            "The VAT I charge my clients on each invoice: what is it for me?",
+            listOf("Una deuda con Hacienda (477 IVA repercutido)" to "A debt to the Tax Agency (477 output VAT)", "Un ingreso más (700)" to "Extra income (700)", "Un gasto (472)" to "An expense (472)", "Nada: no hay que apuntarlo" to "Nothing: it need not be recorded"),
+            "El IVA que cobras (repercutido) lo guardas para Hacienda: es una deuda en la 477. El IVA que pagas en tus compras (soportado, 472) se resta en la declaración.",
+            "The VAT you charge (output VAT) is held for the Tax Agency: it is a debt in 477. The VAT you pay on purchases (input VAT, 472) is deducted in the return.",
+        ),
+        c(
+            "b_gasto", "contable", 0, "🏠", "Academia Saber Más, S.L.", "Academia Saber Más, S.L.",
+            "Pagamos el alquiler del local donde damos las clases. ¿Es un gasto o un ingreso?",
+            "We pay rent for the premises where we teach. Is it an expense or income?",
+            listOf("Un gasto (621 Arrendamientos)" to "An expense (621 Rentals)", "Un ingreso (705)" to "Income (705)", "Un activo (211 Construcciones)" to "An asset (211 Buildings)", "Una deuda (400)" to "A debt (400)"),
+            "El alquiler es un gasto del grupo 6 (621 Arrendamientos y cánones). El local no es tuyo, así que no es un activo: pagas por usarlo cada mes.",
+            "Rent is a group 6 expense (621 Rentals and royalties). The premises are not yours, so they are not an asset: you pay to use them every month.",
+        ),
+        c(
+            "b_bruto", "laboral", 0, "💶", "Bar La Plaza (autónomo)", "Bar La Plaza (self-employed)",
+            "Voy a contratar a un camarero. ¿Qué es su «sueldo bruto»?",
+            "I am going to hire a waiter. What is their «gross salary»?",
+            listOf("Lo que gana antes de descontar la Seguridad Social y el IRPF" to "What they earn before social security and income tax are deducted", "Lo que cobra en mano cada mes" to "What they take home each month", "Lo que paga la empresa a la Seguridad Social" to "What the company pays to Social Security", "El sueldo sin las pagas extra" to "The salary without extra payments"),
+            "Bruto = todo lo que gana. De ahí se descuentan su parte de la Seguridad Social y la retención de IRPF, y lo que queda es el líquido o neto, lo que cobra en mano.",
+            "Gross = everything they earn. Their share of social security and the income tax withholding are deducted, and what remains is the net pay they take home.",
+        ),
+        c(
+            "b_alta_autonomo", "fiscal", 0, "🎨", "Lucía Sevilla, diseñadora gráfica", "Lucía Sevilla, graphic designer",
+            "Quiero empezar a trabajar por mi cuenta. ¿Dónde tengo que darme de alta?",
+            "I want to start working for myself. Where do I have to register?",
+            listOf("En Hacienda y en la Seguridad Social (autónomos)" to "With the Tax Agency and Social Security (self-employed)", "Solo en el ayuntamiento" to "Only at the town hall", "Solo en el banco" to "Only at the bank", "En ningún sitio hasta facturar 10.000 €" to "Nowhere until billing €10,000"),
+            "Antes de empezar: alta censal en Hacienda (modelo 036 o 037) y alta en el Régimen Especial de Trabajadores Autónomos de la Seguridad Social.",
+            "Before starting: tax registration with the Tax Agency (form 036 or 037) and registration in Social Security's self-employed scheme.",
+        ),
         // ───────────── Nuevas en la 0.4 ─────────────
         c(
             "f_ticket_bar", "fiscal", 0, "☕", "Bar La Plaza (autónomo)", "Bar La Plaza (self-employed)",
@@ -497,7 +562,7 @@ object Cases {
             "For seasonal work repeated every year, the 2021 labour reform requires the fijo discontinuo contract (art. 16 ET): workers are called back each season by order and seniority. Project-based contracts no longer exist.",
         ),
         c(
-            "c_devengo_seguro", "contable", 0, "🛡️", "Talleres Hermanos Peinado, S.L.", "Talleres Hermanos Peinado, S.L.",
+            "c_devengo_seguro", "contable", 1, "🛡️", "Talleres Hermanos Peinado, S.L.", "Talleres Hermanos Peinado, S.L.",
             "En diciembre hemos pagado el seguro de todo el año que viene. ¿Es gasto de este ejercicio?",
             "In December we paid the insurance for the whole of next year. Is it an expense for this year?",
             listOf("No: al cierre se periodifica como gasto anticipado (480)" to "No: at year end it is deferred as a prepaid expense (480)", "Sí, todo es gasto de este año porque se ha pagado" to "Yes, all of it, because it has been paid", "Solo la mitad" to "Only half", "No se contabiliza hasta que se use" to "It is not recorded until used"),

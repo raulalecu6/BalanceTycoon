@@ -650,21 +650,117 @@ class GameEngine(val state: GameState) {
         state.cases.remove(pc)
         val info = pc.info
         return if (correct) {
-            invoiceCase(info, pc.fee)
+            val fee = caseFee(pc)
+            invoiceCase(info, fee)
             state.streak++
             state.bestStreak = max(state.bestStreak, state.streak)
             state.casesCorrect++
             var rep = 3L + pc.tier + (if (pc.isEntry) 2L else 0L)
             if (pc.vip) rep *= 2
             gainReputation(rep)
-            CaseResult(true, info, pc.fee, rep, state.streak, pc.vip)
+            CaseResult(true, info, fee, rep, state.streak, pc.vip)
         } else {
             state.streak = 0
             state.casesWrong++
-            val rep = -min(REP_WRONG, state.reputation)
+            val rep = if (forgivingMistakes()) 0L else -min(REP_WRONG, state.reputation)
             state.reputation += rep
             CaseResult(false, info, 0, rep, 0, pc.vip)
         }
+    }
+
+    // ───────────────────────────── Modo de juego, objetivos y pistas ─────────────────────────────
+
+    val simple: Boolean get() = state.mode == GameMode.SIMPLE
+
+    /**
+     * Cambia el modo. En el sencillo no hay imprevistos y la junta decide sola (todo el beneficio
+     * a reservas), así que se cierran los imprevistos abiertos y el reparto pendiente.
+     */
+    fun setMode(mode: GameMode) {
+        state.mode = mode
+        state.modeChosen = true
+        if (mode == GameMode.SIMPLE) {
+            state.incidents.clear()
+            state.cases.removeAll { it.vip }
+            if (state.pendingDistribution != null) decideDistribution(0.0)
+        }
+    }
+
+    /** Fallar no quita reputación en el modo sencillo ni con los dos primeros tipos de cliente. */
+    fun forgivingMistakes(): Boolean = simple || tier().index <= 1
+
+    /** Honorarios que se cobrarán: con pista, la mitad en el modo experto. */
+    fun caseFee(pc: PendingCase): Long = if (pc.hinted && !simple) pc.fee / 2 else pc.fee
+
+    fun useHint(caseId: Int): Boolean {
+        val pc = state.cases.firstOrNull { it.id == caseId } ?: return false
+        if (pc.hinted) return false
+        pc.hinted = true
+        return true
+    }
+
+    /** Opciones que la pista tacha en una consulta de opción múltiple: dos de las tres erróneas. */
+    fun hintHiddenOptions(pc: PendingCase): Set<Int> {
+        if (!pc.hinted || pc.isEntry) return emptySet()
+        val keep = 1 + Math.floorMod(pc.id, 3)
+        return (1..3).filter { it != keep }.toSet()
+    }
+
+    /** Líneas de un asiento cuya cuenta revela la pista: las del debe. */
+    fun hintLines(pc: PendingCase): Set<Int> {
+        if (!pc.hinted || !pc.isEntry) return emptySet()
+        return entryLines(pc).withIndex().filter { it.value.debit }.map { it.index }.toSet()
+    }
+
+    fun currentGoal(): Goal? = Goals.all.getOrNull(state.goalsDone)
+
+    /** Da por cumplidos los objetivos que ya se cumplen. Devuelve true si se ha cumplido alguno. */
+    fun checkGoals(): Boolean {
+        var any = false
+        while (true) {
+            val g = currentGoal() ?: break
+            if (!g.done(this)) break
+            state.goalsDone++
+            any = true
+            gainReputation(g.reward)
+            val last = currentGoal() == null
+            event(
+                L(
+                    "🎯 Objetivo cumplido: ${g.text.es} (+${g.reward} de reputación)." + if (last) " ¡Ya dominas lo básico!" else "",
+                    "🎯 Goal completed: ${g.text.en} (+${g.reward} reputation)." + if (last) " You've mastered the basics!" else "",
+                ),
+                if (last) EventKind.MILESTONE else EventKind.GOOD,
+            )
+        }
+        return any
+    }
+
+    /** Mejora que haría ahora el botón «Mejorar» del modo sencillo: la más barata permitida. */
+    fun nextImprovement(id: String): Improvement? {
+        val d = dept(id)
+        if (d.level == 0) return null
+        val options = mutableListOf<Pair<Improvement, Long>>()
+        if (d.workers > 0 && d.training < maxTraining()) options += Improvement.TRAINING to trainingCost(id)
+        if (d.equipmentTier < maxEquipmentTier()) options += Improvement.EQUIPMENT to withVat(equipmentUpgradeCost(id))
+        return options.minByOrNull { it.second }?.first
+    }
+
+    fun improvementCost(id: String): Long = when (nextImprovement(id)) {
+        Improvement.TRAINING -> trainingCost(id)
+        Improvement.EQUIPMENT -> withVat(equipmentUpgradeCost(id))
+        null -> 0L
+    }
+
+    fun canImprove(id: String): Boolean = when (nextImprovement(id)) {
+        Improvement.TRAINING -> canTrain(id)
+        Improvement.EQUIPMENT -> canUpgradeEquipment(id)
+        null -> false
+    }
+
+    fun improve(id: String): Boolean = when (nextImprovement(id)) {
+        Improvement.TRAINING -> train(id)
+        Improvement.EQUIPMENT -> upgradeEquipment(id)
+        null -> false
     }
 
     /** Llama al servicio técnico: reparación de los ordenadores (622) con IVA. */
@@ -729,6 +825,10 @@ class GameEngine(val state: GameState) {
         ns.prestigeCount = state.prestigeCount + 1
         // Lo aprendido en el modo práctica es del jugador, no de la sociedad: los diplomas se conservan.
         ns.practiceBest.putAll(state.practiceBest)
+        // El modo se mantiene y los objetivos guiados ya no hacen falta.
+        ns.mode = state.mode
+        ns.modeChosen = true
+        ns.goalsDone = Goals.all.size
         ns.ownerWealth = Money.add(state.ownerWealth, pv.saleValue)
         ns.boostUntil = max(0.0, state.boostUntil - state.playSeconds)
         ng.event(
@@ -910,6 +1010,8 @@ class GameEngine(val state: GameState) {
             pruneHistory()
         }
         state.day++
+        // En el modo sencillo, la junta aprueba el 1 de enero que todo el beneficio vaya a reservas.
+        if (simple && state.pendingDistribution != null) decideDistribution(0.0)
         processStaff()
         announceSeasons()
     }
@@ -979,7 +1081,7 @@ class GameEngine(val state: GameState) {
             }
         }
         if (state.day >= state.nextIncidentDay) {
-            rollIncident()
+            if (!simple) rollIncident()
             state.nextIncidentDay = state.day + 12 + nextInt(19)
         }
     }

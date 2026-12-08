@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Solo en la versión de pruebas: «tab» abre una pestaña, «night» fuerza el día (0) o la noche (1)
-     * «candidates» abre los currículos de un departamento, «practice» empieza una sesión de práctica
+     * «mode» (simple o expert) elige el modo, «candidates» abre los currículos de un departamento, «practice» empieza una sesión de práctica
      * y «demo_minutes» prepara una partida avanzada con el jugador automático. Se usan para las
      * capturas automáticas de GitHub Actions.
      */
@@ -41,8 +41,14 @@ class MainActivity : ComponentActivity() {
         if (tab >= 0) vm.tab = tab
         val night = intent.getFloatExtra("night", -1f)
         if (night >= 0f) vm.nightOverride = night
+        val mode = when (intent.getStringExtra("mode")) {
+            "simple" -> com.alecu.balancetycoon.core.game.GameMode.SIMPLE
+            "expert" -> com.alecu.balancetycoon.core.game.GameMode.EXPERT
+            else -> null
+        }
         val demo = intent.getIntExtra("demo_minutes", 0)
-        if (demo > 0) vm.requestDemo(demo)
+        if (demo > 0) vm.requestDemo(demo, mode ?: com.alecu.balancetycoon.core.game.GameMode.EXPERT)
+        else if (mode != null) vm.setMode(mode)
         intent.getStringExtra("candidates")?.let { vm.candidatesFor = it }
         intent.getStringExtra("practice")?.let { vm.startPractice(it) }
     }

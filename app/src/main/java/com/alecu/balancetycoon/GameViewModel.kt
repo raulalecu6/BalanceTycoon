@@ -13,6 +13,8 @@ import com.alecu.balancetycoon.core.game.CaseResult
 import com.alecu.balancetycoon.core.game.DismissalKind
 import com.alecu.balancetycoon.core.game.EventKind
 import com.alecu.balancetycoon.core.game.GameEngine
+import com.alecu.balancetycoon.core.game.GameMode
+import com.alecu.balancetycoon.core.game.Goals
 import com.alecu.balancetycoon.core.game.OfflineReport
 import com.alecu.balancetycoon.core.game.Practice
 import com.alecu.balancetycoon.core.game.PracticeQuestion
@@ -151,6 +153,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 val e = engine ?: continue
                 if (catchingUp) continue
                 e.advance(min(dt, 2.0))
+                if (e.state.modeChosen) e.checkGoals()
                 reactToEvents(null)
                 bump()
                 sinceSave += dt
@@ -188,7 +191,11 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     // ───────────── Modo demostración (solo en la versión de pruebas) ─────────────
 
     /** Prepara una partida avanzada con el jugador automático, para revisar la interfaz y hacer capturas. */
-    fun requestDemo(minutes: Int) {
+    /** Modo de la partida de demostración (solo para las capturas). */
+    private var demoMode: GameMode = GameMode.EXPERT
+
+    fun requestDemo(minutes: Int, mode: GameMode = GameMode.EXPERT) {
+        demoMode = mode
         if (minutes <= 0) return
         if (loaded) viewModelScope.launch { runDemo(minutes) } else pendingDemoMinutes = minutes
     }
@@ -197,6 +204,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         pendingDemoMinutes = 0
         catchingUp = true
         val e = GameEngine.newGame(LocalDate.now().year, seed = 2026L, companyName = getApplication<Application>().getString(R.string.default_company))
+        e.setMode(demoMode)
+        e.state.goalsDone = Goals.all.size
         val bot = AutoPlayer(e, accuracy = 0.85)
         var t = 0.0
         var steps = 0
@@ -281,6 +290,22 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun buy(id: String) = act(Sfx.BUY) { it.buyLevels(id, buyCount(id)) }
 
     fun hire(id: String) = act(Sfx.HIRE) { it.hire(id) }
+
+    fun improve(id: String) = act(Sfx.BUY) { it.improve(id) }
+
+    fun useHint(caseId: Int) = act(Sfx.TAP) { it.useHint(caseId) }
+
+    /** Pestañas visibles: en el modo sencillo, Oficina, Clientes, Práctica y Cuentas. */
+    fun visibleTabs(): List<Int> = if (engine?.simple == true) listOf(0, 3, 5, 4) else listOf(0, 1, 2, 3, 4, 5)
+
+    fun setMode(mode: GameMode) {
+        val e = engine ?: return
+        e.setMode(mode)
+        if (tab !in visibleTabs()) tab = 0
+        audio.play(Sfx.CHIME)
+        save()
+        bump()
+    }
 
     fun hire(id: String, candidate: Int, temporary: Boolean) = act(Sfx.HIRE) { it.hire(id, candidate, temporary) }
 

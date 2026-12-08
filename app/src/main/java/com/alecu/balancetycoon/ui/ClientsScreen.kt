@@ -113,12 +113,12 @@ fun ClientsScreen(vm: GameViewModel, engine: GameEngine, lang: Lang, tick: Long)
         val ordered = s.cases.sortedWith(compareByDescending<PendingCase> { it.vip }.thenBy { it.id })
         items(ordered, key = { it.id }) { pc ->
             if (pc.isEntry) {
-                EntryCaseCard(pc, engine, lang) { accounts ->
+                EntryCaseCard(pc, engine, lang, onHint = { vm.useHint(pc.id) }) { accounts ->
                     vm.answerEntry(pc.id, accounts)
                     haptic(if (vm.lastCase?.correct == true) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
                 }
             } else {
-                QuizCaseCard(pc, engine, lang) { option ->
+                QuizCaseCard(pc, engine, lang, onHint = { vm.useHint(pc.id) }) { option ->
                     vm.answer(pc.id, option)
                     haptic(if (vm.lastCase?.correct == true) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
                 }
@@ -152,7 +152,7 @@ private fun CaseHeader(pc: PendingCase, engine: GameEngine, lang: Lang) {
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(info.client.get(lang), style = MaterialTheme.typography.titleSmall, color = Palette.Gold)
-            Hint("${dept.emoji} ${dept.name.get(lang)} · " + stringResource(R.string.case_fee, moneyShort(pc.fee, lang)))
+            Hint("${dept.emoji} ${dept.name.get(lang)} · " + stringResource(R.string.case_fee, moneyShort(engine.caseFee(pc), lang)))
         }
     }
     if (pc.vip || pc.isEntry) {
@@ -163,6 +163,21 @@ private fun CaseHeader(pc: PendingCase, engine: GameEngine, lang: Lang) {
             }
             if (pc.isEntry) Badge(stringResource(R.string.entry_badge), color = Palette.PanelLight)
         }
+    }
+}
+
+/** Botón de pista: tacha dos opciones o rellena el debe del asiento. Gratis en el modo sencillo. */
+@Composable
+private fun HintButton(pc: PendingCase, engine: GameEngine, onHint: () -> Unit) {
+    if (pc.hinted) {
+        Hint("💡 " + stringResource(if (pc.isEntry) R.string.hint_used_entry else R.string.hint_used_quiz), Palette.Gold)
+        return
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        GameButton(onClick = onHint, color = Palette.PanelLight, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
+            Text("💡 " + stringResource(R.string.hint_btn), color = Palette.Cream, fontWeight = FontWeight.SemiBold)
+        }
+        Hint(stringResource(if (engine.simple) R.string.hint_free else R.string.hint_cost))
     }
 }
 
@@ -177,12 +192,14 @@ private fun AutoHint(pc: PendingCase, engine: GameEngine) {
 }
 
 @Composable
-private fun QuizCaseCard(pc: PendingCase, engine: GameEngine, lang: Lang, onAnswer: (Int) -> Unit) {
+private fun QuizCaseCard(pc: PendingCase, engine: GameEngine, lang: Lang, onHint: () -> Unit, onAnswer: (Int) -> Unit) {
     val t = pc.quiz ?: return
     SectionCard(containerColor = if (pc.vip) VipCard else MaterialTheme.colorScheme.surface) {
         CaseHeader(pc, engine, lang)
         Text("«" + t.question.get(lang) + "»", style = MaterialTheme.typography.bodyLarge, color = Palette.Cream)
+        val hidden = engine.hintHiddenOptions(pc)
         for (option in pc.order) {
+            if (option in hidden) continue
             OutlinedButton(
                 onClick = { onAnswer(option) },
                 modifier = Modifier.fillMaxWidth(),
@@ -193,6 +210,7 @@ private fun QuizCaseCard(pc: PendingCase, engine: GameEngine, lang: Lang, onAnsw
                 Text(t.options[option].get(lang), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start, style = MaterialTheme.typography.bodyLarge)
             }
         }
+        HintButton(pc, engine, onHint)
         AutoHint(pc, engine)
     }
 }
@@ -202,12 +220,16 @@ private fun QuizCaseCard(pc: PendingCase, engine: GameEngine, lang: Lang, onAnsw
  * toca cada línea y elige su cuenta entre las candidatas.
  */
 @Composable
-private fun EntryCaseCard(pc: PendingCase, engine: GameEngine, lang: Lang, onSubmit: (List<String>) -> Unit) {
+private fun EntryCaseCard(pc: PendingCase, engine: GameEngine, lang: Lang, onHint: () -> Unit, onSubmit: (List<String>) -> Unit) {
     val t = pc.entry ?: return
     val lines = remember(pc.id) { engine.entryLines(pc) }
     val candidates = remember(pc.id) { engine.entryCandidates(pc) }
     var chosen by remember(pc.id) { mutableStateOf(List<String?>(lines.size) { null }) }
     var selected by remember(pc.id) { mutableIntStateOf(0) }
+    val revealed = engine.hintLines(pc)
+    // Las líneas que revela la pista quedan fijas con su cuenta correcta.
+    val shown = chosen.mapIndexed { i, c -> if (i in revealed) lines[i].account else c }
+    if (selected in revealed) selected = lines.indices.firstOrNull { it !in revealed && shown[it] == null } ?: lines.indices.first { it !in revealed }
     val creditPrefix = stringResource(R.string.entry_credit_prefix)
     SectionCard(containerColor = if (pc.vip) VipCard else MaterialTheme.colorScheme.surface) {
         CaseHeader(pc, engine, lang)
@@ -221,14 +243,14 @@ private fun EntryCaseCard(pc: PendingCase, engine: GameEngine, lang: Lang, onSub
         }
         lines.forEachIndexed { i, line ->
             val isSelected = i == selected
-            val code = chosen.getOrNull(i)
+            val code = shown.getOrNull(i)
             Row(
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(6.dp))
                     .background(if (isSelected) Palette.PanelLight else Palette.PanelDark)
                     .border(2.dp, if (isSelected) Palette.Gold else Palette.Stroke, RoundedCornerShape(6.dp))
-                    .clickable { selected = i }
+                    .clickable(enabled = i !in revealed) { selected = i }
                     .padding(horizontal = 6.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -263,15 +285,17 @@ private fun EntryCaseCard(pc: PendingCase, engine: GameEngine, lang: Lang, onSub
         for (row in candidates.chunked(2)) {
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (code in row) {
-                    val used = code in chosen
+                    val used = code in shown
                     GameButton(
                         onClick = {
-                            val next = chosen.toMutableList()
-                            next[selected] = code
-                            chosen = next
-                            // Salta a la siguiente línea vacía para agilizar.
-                            val empty = next.indexOfFirst { it == null }
-                            if (empty >= 0) selected = empty
+                            if (selected !in revealed) {
+                                val next = chosen.toMutableList()
+                                next[selected] = code
+                                chosen = next
+                                // Salta a la siguiente línea vacía para agilizar.
+                                val empty = next.indices.firstOrNull { it !in revealed && next[it] == null }
+                                if (empty != null) selected = empty
+                            }
                         },
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         color = if (used) Palette.Gold else Palette.Mint,
@@ -303,12 +327,13 @@ private fun EntryCaseCard(pc: PendingCase, engine: GameEngine, lang: Lang, onSub
             )
             PriceButton(
                 stringResource(R.string.entry_submit), null,
-                onClick = { onSubmit(chosen.map { it ?: "" }) },
-                enabled = chosen.all { it != null },
+                onClick = { onSubmit(shown.map { it ?: "" }) },
+                enabled = shown.all { it != null },
                 modifier = Modifier.weight(1f),
                 color = Palette.Gold,
             )
         }
+        HintButton(pc, engine, onHint)
         AutoHint(pc, engine)
     }
 }
@@ -366,6 +391,7 @@ private fun CaseFeedbackCard(r: CaseResult, lang: Lang, onDismiss: () -> Unit) {
         }
         Hint(
             if (ok) stringResource(R.string.case_ok_detail, moneyShort(r.fee, lang), r.reputationChange.toInt())
+            else if (r.reputationChange == 0L) stringResource(R.string.case_wrong_free)
             else stringResource(R.string.case_wrong_detail, (-r.reputationChange).toInt()),
         )
         PriceButton(stringResource(R.string.dismiss), null, onClick = onDismiss, modifier = Modifier.align(Alignment.End))

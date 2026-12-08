@@ -11,6 +11,8 @@ import com.alecu.balancetycoon.core.game.EventKind
 import com.alecu.balancetycoon.core.game.Incident
 import com.alecu.balancetycoon.core.game.IncidentKind
 import com.alecu.balancetycoon.core.game.GameEvent
+import com.alecu.balancetycoon.core.game.GameMode
+import com.alecu.balancetycoon.core.game.Goals
 import com.alecu.balancetycoon.core.game.GameState
 import com.alecu.balancetycoon.core.game.Obligation
 import com.alecu.balancetycoon.core.game.ObligationKind
@@ -37,7 +39,7 @@ class IncompatibleSaveException(message: String) : Exception(message)
  * las partidas de la versión 2 se cargan con esos datos vacíos.
  */
 object SaveCodec {
-    const val FORMAT_VERSION = 4L
+    const val FORMAT_VERSION = 5L
 
     fun encode(s: GameState): String {
         val led = s.ledger
@@ -45,6 +47,9 @@ object SaveCodec {
         m["v"] = FORMAT_VERSION
         m["startYear"] = s.startYear.toLong()
         m["company"] = s.companyName
+        m["mode"] = s.mode.name
+        m["modeChosen"] = s.modeChosen
+        m["goalsDone"] = s.goalsDone.toLong()
         m["day"] = s.day
         m["secondsIntoDay"] = s.secondsIntoDay
         m["playSeconds"] = s.playSeconds
@@ -88,7 +93,7 @@ object SaveCodec {
         m["cases"] = s.cases.map { c ->
             mapOf(
                 "id" to c.id.toLong(), "t" to c.templateId, "day" to c.arrivalDay, "fee" to c.fee, "tier" to c.tier.toLong(),
-                "order" to c.order.map { it.toLong() }, "base" to c.base, "vip" to c.vip,
+                "order" to c.order.map { it.toLong() }, "base" to c.base, "vip" to c.vip, "hinted" to c.hinted,
             )
         }
         m["nextCaseId"] = s.nextCaseId.toLong()
@@ -146,6 +151,10 @@ object SaveCodec {
 
         val s = GameState(m.int("startYear"))
         s.companyName = m["company"] as String
+        // Las partidas anteriores a la 0.5 siguen en el modo experto y no repiten los objetivos guiados.
+        s.mode = (m["mode"] as String?)?.let { GameMode.valueOf(it) } ?: GameMode.EXPERT
+        s.modeChosen = (m["modeChosen"] as Boolean?) ?: true
+        s.goalsDone = m.longOr("goalsDone", Goals.all.size.toLong()).toInt()
         s.day = m.long("day")
         s.secondsIntoDay = m.double("secondsIntoDay")
         s.playSeconds = m.double("playSeconds")
@@ -228,12 +237,12 @@ object SaveCodec {
             if (Cases.find(id) == null && entry == null) continue // consulta retirada en una versión nueva
             val order = (cm["order"] as List<Any?>).map { (it as Number).toInt() }
             if (entry != null && order.sorted() != entry.candidates.indices.toList()) continue // plantilla cambiada
-            s.cases.add(
-                PendingCase(
-                    cm.int("id"), id, cm.long("day"), cm.long("fee"), cm.int("tier"), order,
-                    cm.longOr("base", 0L), (cm["vip"] as Boolean?) ?: false,
-                ),
+            val pc = PendingCase(
+                cm.int("id"), id, cm.long("day"), cm.long("fee"), cm.int("tier"), order,
+                cm.longOr("base", 0L), (cm["vip"] as Boolean?) ?: false,
             )
+            pc.hinted = (cm["hinted"] as Boolean?) ?: false
+            s.cases.add(pc)
         }
         s.nextCaseId = m.int("nextCaseId")
         s.nextCaseDay = m.long("nextCaseDay")

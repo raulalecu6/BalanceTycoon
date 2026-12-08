@@ -104,7 +104,7 @@ object EntryCases {
             500, 4_000, 50,
         ),
         e(
-            "ef_compra_fruta", "fiscal", 0, "🍎", "Frutas Hermanos Lara (autónomos)", "Frutas Hermanos Lara (self-employed)",
+            "ef_compra_fruta", "fiscal", 1, "🍎", "Frutas Hermanos Lara (autónomos)", "Frutas Hermanos Lara (self-employed)",
             "Hemos comprado fruta al mayorista por {L0} más {L1} de IVA (4 %). La pagaremos en 30 días.",
             "We bought fruit from the wholesaler for {L0} plus {L1} VAT (4%). We will pay in 30 days.",
             listOf(d("600"), d("472", 400), h("400", R)), listOf("700", "477", "410", "572"),
@@ -151,7 +151,7 @@ object EntryCases {
 
         // ───────────── Laboral ─────────────
         e(
-            "el_nomina", "laboral", 0, "💇", "Peluquería Rizos (autónoma con una empleada)", "Peluquería Rizos (self-employed, one employee)",
+            "el_nomina", "laboral", 2, "💇", "Peluquería Rizos (autónoma con una empleada)", "Peluquería Rizos (self-employed, one employee)",
             "Nómina de la empleada: sueldo bruto de {L0}. La empresa cotiza {L1}; a la trabajadora se le descuenta el 6,50 % de Seguridad Social y {L3} de IRPF. Se pagará el día 5.",
             "Employee payslip: gross salary {L0}. The employer contributes {L1}; the employee has 6.50% social security and {L3} income tax deducted. It will be paid on the 5th.",
             listOf(d("640"), d("642", 3_215), h("476", 3_865), h("4751", 1_200), h("465", R)), listOf("649", "4750", "572", "410"),
@@ -337,6 +337,34 @@ object EntryCases {
             "El dividendo bruto es un ingreso financiero (760). La retención que nos han practicado es un pago a cuenta de nuestro impuesto (473), no una deuda, y al banco llega el neto.",
             "The gross dividend is finance income (760). The withholding applied to us is a payment on account of our own tax (473), not a debt, and the bank receives the net amount.",
             5_000, 400_000, 100,
+        ),
+        // ───────────── Básicos para empezar (0.5): dos líneas, sin IVA ─────────────
+        e(
+            "eb_caja_banco", "contable", 0, "🪙", "Kiosco La Esquina (autónomo)", "Kiosco La Esquina (self-employed)",
+            "Saco {L0} del banco para tener cambio en la caja del kiosco.",
+            "I withdraw {L0} from the bank to have change in the kiosk's till.",
+            listOf(d("570"), h("572", R)), listOf("100", "430", "700", "400"),
+            "El dinero pasa del banco (572) a la caja (570): las dos son de activo. Entra en la caja (debe) y sale del banco (haber). No hay gasto ni ingreso: solo cambia de sitio.",
+            "The money moves from the bank (572) to the till (570): both are assets. It goes into the till (debit) and out of the bank (credit). No expense or income: it just changes place.",
+            50, 500, 10,
+        ),
+        e(
+            "eb_pago_proveedor", "fiscal", 0, "📦", "Ferretería Lucas (autónomo)", "Ferretería Lucas (self-employed)",
+            "Pago por transferencia una factura de {L0} que le debía al proveedor de tornillos.",
+            "I pay by transfer an invoice of {L0} that I owed the screw supplier.",
+            listOf(d("400"), h("572", R)), listOf("600", "410", "430", "570"),
+            "La deuda con el proveedor (400) desaparece: se carga en el debe. El dinero sale del banco (572, haber). La compra ya se contabilizó en la 600 cuando llegó la factura.",
+            "The debt to the supplier (400) disappears: it is debited. The money leaves the bank (572, credit). The purchase was already recorded in 600 when the invoice arrived.",
+            100, 2_000, 10,
+        ),
+        e(
+            "eb_cobro_caja", "contable", 0, "🤝", "Floristería Margarita (autónoma)", "Floristería Margarita (self-employed)",
+            "Un cliente me paga en efectivo {L0} de un ramo de boda que me debía.",
+            "A customer pays me {L0} in cash for a wedding bouquet they owed me.",
+            listOf(d("570"), h("430", R)), listOf("572", "700", "400", "477"),
+            "Entra dinero en la caja (570, debe) y desaparece el derecho de cobro sobre el cliente (430, haber). La venta ya se registró en la 700 al hacer la factura.",
+            "Cash comes into the till (570, debit) and the receivable from the customer disappears (430, credit). The sale was already recorded in 700 when invoiced.",
+            40, 600, 5,
         ),
         // ───────────── Nuevos en la 0.4 ─────────────
         e(

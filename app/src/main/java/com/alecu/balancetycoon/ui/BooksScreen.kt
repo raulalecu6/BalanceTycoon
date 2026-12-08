@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,6 +52,7 @@ private val AmountWidth = 96.dp
 fun BooksScreen(vm: GameViewModel, engine: GameEngine, lang: Lang, tick: Long) {
     var sub by rememberSaveable { mutableIntStateOf(0) }
     val labels = listOf(
+        stringResource(R.string.books_summary),
         stringResource(R.string.books_journal),
         stringResource(R.string.books_ledger),
         stringResource(R.string.books_pyg),
@@ -67,11 +69,76 @@ fun BooksScreen(vm: GameViewModel, engine: GameEngine, lang: Lang, tick: Long) {
             }
         }
         when (sub) {
-            0 -> Journal(engine, lang)
-            1 -> GeneralLedger(engine, lang)
-            2 -> IncomeStatement(engine, lang)
-            3 -> BalanceSheet(engine, lang)
+            0 -> Summary(engine, lang) { sub = 1 }
+            1 -> Journal(engine, lang)
+            2 -> GeneralLedger(engine, lang)
+            3 -> IncomeStatement(engine, lang)
+            4 -> BalanceSheet(engine, lang)
             else -> TaxScreen(vm, engine, lang, tick)
+        }
+    }
+}
+
+/**
+ * Resumen para quien empieza: lo que se ha ganado y gastado este año, el dinero y las deudas,
+ * con una frase que explica cada cifra. El detalle sigue en las otras secciones.
+ */
+@Composable
+private fun Summary(engine: GameEngine, lang: Lang, onOpenJournal: () -> Unit) {
+    val led = engine.state.ledger
+    val p = Reports.pyg(led)
+    val income = p.revenue + p.financialIncome
+    val staff = -p.personnel
+    val depreciation = -(p.depreciation + p.disposals)
+    val other = -(p.supplies + p.otherOpex + p.otherResults + p.financialExpense)
+    val result = p.resultBeforeTax
+    LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item(key = "year") {
+            SectionCard(stringResource(R.string.summary_year, led.year)) {
+                AmountRow(stringResource(R.string.summary_income), income, lang, bold = true)
+                Hint(stringResource(R.string.summary_income_hint))
+                AmountRow(stringResource(R.string.summary_staff), -staff, lang)
+                AmountRow(stringResource(R.string.summary_other), -other, lang)
+                AmountRow(stringResource(R.string.summary_depreciation), -depreciation, lang)
+                Hint(stringResource(R.string.summary_expenses_hint))
+                HorizontalDivider()
+                AmountRow(stringResource(if (result >= 0) R.string.summary_profit else R.string.summary_loss), result, lang, bold = true, colored = true)
+                Hint(stringResource(R.string.summary_result_hint))
+            }
+        }
+        item(key = "money") {
+            SectionCard(stringResource(R.string.summary_money)) {
+                AmountRow(stringResource(R.string.summary_bank), engine.cash(), lang, bold = true)
+                AmountRow(stringResource(R.string.summary_receivables), engine.receivables(), lang)
+                Hint(stringResource(R.string.summary_receivables_hint))
+                AmountRow(stringResource(R.string.summary_public_debt), -engine.publicDebtEstimate(), lang)
+                Hint(stringResource(R.string.summary_public_debt_hint))
+            }
+        }
+        engine.state.lastYear?.let { y ->
+            item(key = "last") {
+                SectionCard(stringResource(R.string.summary_last_year, y.year)) {
+                    AmountRow(stringResource(R.string.summary_income), y.revenue, lang)
+                    AmountRow(stringResource(R.string.summary_corporate_tax), -y.incomeTax, lang)
+                    AmountRow(stringResource(if (y.netResult >= 0) R.string.summary_profit else R.string.summary_loss), y.netResult, lang, bold = true, colored = true)
+                    Hint(stringResource(R.string.summary_tax_hint))
+                }
+            }
+        }
+        item(key = "recent") {
+            SectionCard(stringResource(R.string.summary_recent)) {
+                Hint(stringResource(R.string.summary_recent_hint))
+                for (e in led.recent.asReversed().take(3)) {
+                    Text(e.concept.get(lang), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    for (l in e.lines.sortedBy { if (it.debit > 0) 0 else 1 }) {
+                        Text(
+                            (if (l.credit > 0) "   a " else "") + "${l.account} ${Pgc.get(l.account).name.get(lang)} · " + money(if (l.debit > 0) l.debit else l.credit, lang),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                TextButton(onClick = onOpenJournal) { Text(stringResource(R.string.summary_open_journal)) }
+            }
         }
     }
 }

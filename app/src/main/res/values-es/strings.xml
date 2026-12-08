@@ -160,7 +160,7 @@
     <string name="confirm">Confirmar</string>
     <string name="close">Cerrar</string>
     <string name="about_title">Acerca de</string>
-    <string name="about_body">Versión 0.4 de Raúl Marian Alecu. La contabilidad sigue el PGC PYMES y la normativa fiscal y laboral de 2026 de forma simplificada; los clientes y los trabajadores son ficticios. No constituye asesoramiento fiscal, contable ni laboral. Música y efectos de sonido generados por código. Fuente Balance Pixel, hecha a partir de Pixelify Sans y VT323 (SIL Open Font License 1.1).</string>
+    <string name="about_body">Versión 0.5 de Raúl Marian Alecu. La contabilidad sigue el PGC PYMES y la normativa fiscal y laboral de 2026 de forma simplificada; los clientes y los trabajadores son ficticios. No constituye asesoramiento fiscal, contable ni laboral. Música y efectos de sonido generados por código. Fuente Balance Pixel, hecha a partir de Pixelify Sans y VT323 (SIL Open Font License 1.1).</string>
     <!-- 0.3: temporadas e imprevistos -->
     <string name="default_company_numbered">Mi Gestoría %1$s, S.L.</string>
     <string name="season_dates">Temporada del %1$s al %2$s.</string>
@@ -279,4 +279,58 @@
     <string name="practice_back">Volver a los temas</string>
     <string name="practice_ok">¡Correcto!</string>
     <string name="practice_wrong">No es correcto</string>
+    <!-- 0.5: dos modos de juego -->
+    <string name="mode_title">¿Cómo quieres jugar?</string>
+    <string name="mode_intro">Llevas una gestoría que resuelve las dudas de sus clientes y crece hasta ocupar una torre en Madrid. Elige el modo que mejor te encaje.</string>
+    <string name="mode_simple">Modo sencillo</string>
+    <string name="mode_simple_desc">Lo esencial: consigue clientes, contrata, mejora y responde consultas. Sin imprevistos ni decisiones de empresa; ideal si estás empezando con la contabilidad.</string>
+    <string name="mode_expert">Modo experto</string>
+    <string name="mode_expert_desc">El juego completo: plantilla con contratos, vacaciones y despidos, equipos, programa de gestión, imprevistos, clientes VIP y la junta de socios.</string>
+    <string name="mode_change_later">Puedes cambiar de modo cuando quieras en ⚙️ Ajustes, sin perder la partida.</string>
+    <string name="mode_setting">Modo de juego</string>
+    <string name="goal_label">Objetivo %1$d/%2$d:</string>
+    <string name="simple_staff_line">👥 %1$d/%2$d · ⭐ %3$d mejoras</string>
+    <string name="simple_hire">Contratar</string>
+    <string name="simple_hire_full">👥 Completo</string>
+    <string name="simple_per_month">%1$s/mes</string>
+    <string name="simple_improve">Mejorar</string>
+    <string name="simple_improve_max">⭐ Al máximo</string>
+    <string name="software_simple_current">Ahora: %1$s (×%2$s en todos los departamentos)</string>
+    <string name="software_simple_buy">Comprar %1$s (×%2$s)</string>
+    <string name="software_simple_max">Tienes el programa más completo.</string>
+    <string name="software_simple_locked">Se desbloquea con los clientes «%1$s».</string>
+    <string name="vat_short">IVA</string>
+
+    <!-- 0.5: pistas -->
+    <string name="hint_btn">Pista</string>
+    <string name="hint_free">Gratis en el modo sencillo.</string>
+    <string name="hint_cost">Si aciertas con pista, cobras la mitad.</string>
+    <string name="hint_used_quiz">Pista: se han tachado dos respuestas incorrectas.</string>
+    <string name="hint_used_entry">Pista: ya tienes las cuentas del debe.</string>
+    <string name="case_wrong_free">Rectificas sin cobrar, pero no pierdes reputación: estás aprendiendo.</string>
+
+    <!-- 0.5: resumen de las cuentas -->
+    <string name="books_summary">Resumen</string>
+    <string name="summary_year">Este año (%1$d)</string>
+    <string name="summary_income">Ingresos</string>
+    <string name="summary_income_hint">Lo que has facturado a tus clientes, sin el IVA (que es de Hacienda).</string>
+    <string name="summary_staff">Plantilla (sueldos y Seguridad Social)</string>
+    <string name="summary_other">Alquiler, captación de clientes y otros gastos</string>
+    <string name="summary_depreciation">Desgaste de equipos y obras (amortización)</string>
+    <string name="summary_expenses_hint">Los gastos se apuntan cuando se producen, aunque se paguen otro día.</string>
+    <string name="summary_profit">Beneficio antes de impuestos</string>
+    <string name="summary_loss">Pérdida</string>
+    <string name="summary_result_hint">Ingresos menos gastos en lo que va de año. Al cerrar el ejercicio se paga el Impuesto sobre Sociedades.</string>
+    <string name="summary_money">Dinero y deudas</string>
+    <string name="summary_bank">Dinero en el banco</string>
+    <string name="summary_receivables">Te deben los clientes</string>
+    <string name="summary_receivables_hint">Las empresas grandes pagan a 30 o 60 días.</string>
+    <string name="summary_public_debt">Debes a Hacienda y a la Seguridad Social</string>
+    <string name="summary_public_debt_hint">IVA, retenciones y cotizaciones que se pagan cada mes o trimestre. Tu departamento fiscal los presenta a tiempo.</string>
+    <string name="summary_last_year">Ejercicio %1$d cerrado</string>
+    <string name="summary_corporate_tax">Impuesto sobre Sociedades</string>
+    <string name="summary_tax_hint">El beneficio que queda después del impuesto se reparte entre reservas y dividendos.</string>
+    <string name="summary_recent">Últimos asientos</string>
+    <string name="summary_recent_hint">Cada operación se apunta en el libro diario: primero el debe y debajo, con «a», el haber.</string>
+    <string name="summary_open_journal">Ver el libro diario completo</string>
 </resources>

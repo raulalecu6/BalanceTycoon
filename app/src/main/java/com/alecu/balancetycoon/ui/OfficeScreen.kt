@@ -37,6 +37,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -82,6 +84,7 @@ private fun DeptPanel(vm: GameViewModel, engine: GameEngine, lang: Lang, tick: L
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
+        engine.currentGoal()?.let { g -> if (engine.state.modeChosen) GoalCard(g, engine, lang) }
         val notices = notices(engine, lang)
         if (notices.isNotEmpty()) {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -305,9 +308,17 @@ private fun DeptRow(vm: GameViewModel, engine: GameEngine, def: DeptDef, lang: L
                 val working = d.workers > 0 || d.running
                 val progress = if (!working) 0f else if (cycle < 0.6) 1f else (d.progress / cycle).toFloat()
                 GameProgressBar(progress, perSecond(engine.revenuePerSecond(def.id), lang), Modifier.fillMaxWidth())
-                val staff = if (d.workers == 0) stringResource(R.string.no_staff_tap)
-                else stringResource(R.string.staff_line, d.workers, engine.maxWorkers(), EquipmentTiers.get(d.equipmentTier).name.get(lang))
-                Hint(staff)
+                if (engine.simple) {
+                    Hint(
+                        if (d.workers == 0) stringResource(R.string.no_staff_tap)
+                        else stringResource(R.string.simple_staff_line, d.workers, engine.maxWorkers(), d.training + d.equipmentTier),
+                    )
+                    SimpleDeptActions(vm, engine, def, lang)
+                } else {
+                    val staff = if (d.workers == 0) stringResource(R.string.no_staff_tap)
+                    else stringResource(R.string.staff_line, d.workers, engine.maxWorkers(), EquipmentTiers.get(d.equipmentTier).name.get(lang))
+                    Hint(staff)
+                }
             } else {
                 Hint(def.description.get(lang))
             }
@@ -322,5 +333,67 @@ private fun DeptRow(vm: GameViewModel, engine: GameEngine, def: DeptDef, lang: L
             enabled = engine.cash() >= needed,
             modifier = Modifier.width(96.dp),
         )
+    }
+}
+
+/** Objetivo guiado de los primeros minutos, encima de la lista de departamentos. */
+@Composable
+private fun GoalCard(g: com.alecu.balancetycoon.core.game.Goal, engine: GameEngine, lang: Lang) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .background(Color(0xFF2E4A2F))
+            .border(2.dp, Palette.Mint, RoundedCornerShape(8.dp))
+            .padding(horizontal = 8.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(g.emoji, fontSize = 20.sp)
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+            PixelText(
+                stringResource(R.string.goal_label, engine.state.goalsDone + 1, com.alecu.balancetycoon.core.game.Goals.all.size) + " " + g.text.get(lang),
+                size = 13.sp, color = Palette.Mint, maxLines = 2,
+            )
+            Text(g.where.get(lang), style = MaterialTheme.typography.bodySmall, color = Palette.Cream, maxLines = 2)
+        }
+        Spacer(Modifier.width(6.dp))
+        PixelText("+${g.reward}⭐", size = 12.sp, color = Palette.Gold)
+    }
+}
+
+/** Modo sencillo: contratar y mejorar desde la propia fila del departamento. */
+@Composable
+private fun SimpleDeptActions(vm: GameViewModel, engine: GameEngine, def: DeptDef, lang: Lang) {
+    val d = engine.dept(def.id)
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        val full = d.workers >= engine.maxWorkers()
+        GameButton(
+            onClick = { vm.hire(def.id) },
+            enabled = !full && engine.canHire(def.id),
+            modifier = Modifier.weight(1f),
+            color = Palette.Mint,
+            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 3.dp),
+        ) {
+            PixelText(
+                if (full) stringResource(R.string.simple_hire_full) else "👤 " + stringResource(R.string.simple_hire),
+                size = 11.sp, color = Palette.Stroke, align = TextAlign.Center,
+            )
+            if (!full) PixelText(stringResource(R.string.simple_per_month, moneyShort(engine.workerMonthlyCost(def.id), lang)), size = 10.sp, color = Palette.Stroke, align = TextAlign.Center)
+        }
+        val next = engine.nextImprovement(def.id)
+        GameButton(
+            onClick = { vm.improve(def.id) },
+            enabled = next != null && engine.canImprove(def.id),
+            modifier = Modifier.weight(1f),
+            color = Palette.Gold,
+            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 3.dp),
+        ) {
+            PixelText(
+                if (next == null) stringResource(R.string.simple_improve_max) else "⭐ " + stringResource(R.string.simple_improve),
+                size = 11.sp, color = Palette.Stroke, align = TextAlign.Center,
+            )
+            if (next != null) PixelText(moneyShort(engine.improvementCost(def.id), lang), size = 10.sp, color = Palette.Stroke, align = TextAlign.Center)
+        }
     }
 }

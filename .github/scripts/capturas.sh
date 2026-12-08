@@ -11,9 +11,20 @@ adb shell cmd locale set-app-locales $PKG --locales es-ES || true
 
 shot() { sleep "$2"; adb exec-out screencap -p > "$OUT/$1.png"; }
 
-# 1) Partida nueva, recién abierta.
+# 1) Partida nueva, recién abierta: pregunta el modo de juego. Después, el modo sencillo.
 adb shell am start -W -n $ACT --ef night 0
 shot 01-partida-nueva 10
+adb shell am start -n $ACT --activity-single-top --es mode simple
+shot 01b-modo-sencillo 4
+
+# 1b) Una hora de juego en el modo sencillo: filas con «Contratar» y «Mejorar» y cuentas resumidas.
+adb shell am force-stop $PKG
+adb shell am start -W -n $ACT --ef night 0 --ei demo_minutes 60 --es mode simple
+shot 15-sencillo-60min 30
+adb shell am start -n $ACT --activity-single-top --ei tab 4
+shot 16-sencillo-cuentas 4
+adb shell am start -n $ACT --activity-single-top --ei tab 3
+shot 17-sencillo-clientes 4
 
 # 2) Partida de demostración: 150 minutos de juego automático (local de Ciudad Real).
 adb shell am force-stop $PKG

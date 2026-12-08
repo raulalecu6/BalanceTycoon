@@ -264,7 +264,7 @@ class GameEngineTest {
         val r2 = answerWrong(e, wrong)!!
         assertFalse(r2.correct)
         assertEquals(0L, r2.fee)
-        assertEquals(0L, e.state.reputation)
+        assertEquals("Con los primeros clientes, fallar no quita reputación", 3L, e.state.reputation)
         assertEquals(0, e.state.streak)
         assertBooksBalance(e, "consultas")
     }

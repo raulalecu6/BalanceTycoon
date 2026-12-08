@@ -55,6 +55,7 @@ import com.alecu.balancetycoon.GameViewModel
 import com.alecu.balancetycoon.R
 import com.alecu.balancetycoon.core.format.Fmt
 import com.alecu.balancetycoon.core.game.GameEngine
+import com.alecu.balancetycoon.core.game.GameMode
 import com.alecu.balancetycoon.core.game.Offices
 import com.alecu.balancetycoon.core.game.OfflineReport
 import com.alecu.balancetycoon.core.i18n.Lang
@@ -147,6 +148,9 @@ fun BalanceTycoonApp(vm: GameViewModel) {
             )
         }
         if (showOffices) OfficesDialog(vm, engine, lang) { showOffices = false }
+        if (!engine.state.modeChosen && !vm.catchingUp && vm.offlineReport == null && !vm.startedFresh) {
+            ModeChoiceDialog(onChoose = { vm.setMode(it) })
+        }
         if (showSettings) SettingsDialog(vm, engine, onReset = { vm.resetGame() }, onClose = { showSettings = false })
     }
 }
@@ -197,7 +201,7 @@ private fun TopBar(engine: GameEngine, lang: Lang, onReputation: () -> Unit, onO
 
 @Composable
 private fun BottomNav(vm: GameViewModel, engine: GameEngine) {
-    val tabs = listOf(
+    val all = listOf(
         "🏢" to stringResource(R.string.tab_office),
         "👥" to stringResource(R.string.tab_staff),
         "💻" to stringResource(R.string.tab_equipment),
@@ -205,6 +209,8 @@ private fun BottomNav(vm: GameViewModel, engine: GameEngine) {
         "📒" to stringResource(R.string.tab_accounts),
         "🎓" to stringResource(R.string.tab_practice),
     )
+    // Los índices de las pestañas no cambian; el modo sencillo solo muestra cuatro.
+    val tabs = vm.visibleTabs().map { it to all[it] }
     Row(
         Modifier
             .fillMaxWidth()
@@ -214,7 +220,8 @@ private fun BottomNav(vm: GameViewModel, engine: GameEngine) {
             .padding(horizontal = 4.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        tabs.forEachIndexed { i, (emoji, label) ->
+        tabs.forEach { (i, pair) ->
+            val (emoji, label) = pair
             val badge = when (i) {
                 3 -> engine.state.cases.size
                 4 -> if (engine.state.pendingDistribution != null) 1 else 0
@@ -283,6 +290,10 @@ private fun OfficesDialog(vm: GameViewModel, engine: GameEngine, lang: Lang, onC
                     }
                 }
                 Hint(stringResource(R.string.offices_note))
+                if (engine.simple) {
+                    HorizontalDivider()
+                    SoftwareSection(vm, engine, lang)
+                }
                 HorizontalDivider()
                 PrestigeSection(vm, engine, lang, onDone = onClose)
             }
@@ -458,6 +469,13 @@ private fun SettingsDialog(vm: GameViewModel, engine: GameEngine, onReset: () ->
                     Hint(stringResource(R.string.settings_generation, engine.state.prestigeCount + 1, engine.state.experience))
                 }
                 HorizontalDivider()
+                Text(stringResource(R.string.mode_setting), style = MaterialTheme.typography.labelMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ModeChip("🌱 " + stringResource(R.string.mode_simple), engine.simple, Modifier.weight(1f)) { vm.setMode(GameMode.SIMPLE) }
+                    ModeChip("🎓 " + stringResource(R.string.mode_expert), !engine.simple, Modifier.weight(1f)) { vm.setMode(GameMode.EXPERT) }
+                }
+                Hint(stringResource(if (engine.simple) R.string.mode_simple_desc else R.string.mode_expert_desc))
+                HorizontalDivider()
                 val audio = vm.audio
                 SettingSwitch("🎵 " + stringResource(R.string.settings_music), audio.musicOn) { audio.setMusic(it) }
                 SettingSwitch("🔊 " + stringResource(R.string.settings_sound), audio.soundOn) {
@@ -490,5 +508,68 @@ private fun SettingSwitch(label: String, checked: Boolean, onChange: (Boolean) -
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(checkedTrackColor = Palette.MintDark, checkedThumbColor = Palette.Cream),
         )
+    }
+}
+
+@Composable
+private fun ModeChip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    GameButton(onClick = onClick, modifier = modifier, color = if (selected) Palette.Gold else Palette.PanelLight) {
+        Text(label, color = if (selected) Palette.Stroke else Palette.Cream, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** Primera pantalla de una partida nueva: elegir entre el modo sencillo y el experto. */
+@Composable
+private fun ModeChoiceDialog(onChoose: (GameMode) -> Unit) {
+    AlertDialog(
+        onDismissRequest = {},
+        containerColor = Palette.Panel,
+        title = { PixelText(stringResource(R.string.mode_title), size = 20.sp, color = Palette.Gold, maxLines = 2) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.mode_intro), style = MaterialTheme.typography.bodyMedium)
+                ModeCard("🌱", stringResource(R.string.mode_simple), stringResource(R.string.mode_simple_desc), recommended = true) { onChoose(GameMode.SIMPLE) }
+                ModeCard("🎓", stringResource(R.string.mode_expert), stringResource(R.string.mode_expert_desc), recommended = false) { onChoose(GameMode.EXPERT) }
+                Hint(stringResource(R.string.mode_change_later))
+            }
+        },
+        confirmButton = {},
+    )
+}
+
+@Composable
+private fun ModeCard(emoji: String, title: String, description: String, recommended: Boolean, onClick: () -> Unit) {
+    GameButton(onClick = onClick, modifier = Modifier.fillMaxWidth(), color = if (recommended) Palette.Mint else Palette.PanelLight) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(emoji, fontSize = 28.sp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                PixelText(title, size = 17.sp, color = if (recommended) Palette.Stroke else Palette.Gold)
+                Text(description, style = MaterialTheme.typography.bodySmall, color = if (recommended) Palette.Stroke else Palette.Cream)
+            }
+        }
+    }
+}
+
+/** Programa de gestión en el modo sencillo (en el experto está en la pestaña Equipos). */
+@Composable
+private fun SoftwareSection(vm: GameViewModel, engine: GameEngine, lang: Lang) {
+    val current = com.alecu.balancetycoon.core.game.SoftwareTiers.get(engine.state.softwareTier)
+    val next = engine.nextSoftware()
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        PixelText("🖥️ " + stringResource(R.string.software_title), size = 16.sp, color = Palette.Gold)
+        Hint(stringResource(R.string.software_simple_current, current.name.get(lang), Fmt.decimal2(current.multiplier, lang)))
+        if (next == null) {
+            Hint(stringResource(R.string.software_simple_max))
+        } else {
+            PriceButton(
+                title = stringResource(R.string.software_simple_buy, next.name.get(lang), Fmt.decimal2(next.multiplier, lang)),
+                price = moneyShort(next.price, lang) + " + " + stringResource(R.string.vat_short),
+                onClick = { vm.buySoftware() },
+                enabled = engine.canBuySoftware(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (engine.tier().index < next.minTier) Hint(stringResource(R.string.software_simple_locked, com.alecu.balancetycoon.core.game.ClientTiers.all[next.minTier].name.get(lang)))
+        }
     }
 }

@@ -86,6 +86,9 @@ class PendingCase(
     val entry: EntryCaseTemplate? get() = EntryCases.find(templateId)
     val info: ClientCase get() = quiz ?: entry ?: throw IllegalStateException("Consulta desconocida: $templateId")
     val isEntry: Boolean get() = entry != null
+
+    /** El jugador ha pedido una pista para esta consulta. */
+    var hinted: Boolean = false
 }
 
 /** Beneficio de un ejercicio cerrado pendiente de que la junta acuerde su aplicación. */
@@ -111,6 +114,12 @@ class GameEvent(val seq: Long, val day: Long, val text: L, val kind: EventKind)
 /** Estado completo de una partida. Todo lo que hay aquí se guarda en el archivo de partida. */
 class GameState(val startYear: Int) {
     var companyName: String = "Mi Gestoría, S.L."
+
+    /** Modo de juego y si el jugador ya lo ha elegido (las partidas nuevas preguntan al empezar). */
+    var mode: GameMode = GameMode.EXPERT
+    var modeChosen: Boolean = false
+    /** Objetivos guiados cumplidos (índice del siguiente en [Goals.all]). */
+    var goalsDone: Int = 0
 
     /** Fecha actual (día de época) y segundos transcurridos dentro del día. */
     var day: Long = GameDate.of(startYear, 1, 1).epochDay
