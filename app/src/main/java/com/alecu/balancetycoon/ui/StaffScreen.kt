@@ -209,6 +209,10 @@ private fun CandidatesDialog(vm: GameViewModel, engine: GameEngine, lang: Lang, 
                 }
                 Hint(stringResource(if (temporary) R.string.contract_temporary_hint else R.string.contract_permanent_hint))
                 if (pc > 0) Hint(stringResource(R.string.candidate_pc, moneyShort(pc, lang)), Palette.Gold)
+                when {
+                    engine.dept(deptId).workers >= engine.maxWorkers() -> Hint(stringResource(R.string.staff_full), Palette.Red)
+                    !engine.canHire(deptId) -> Hint(stringResource(R.string.candidates_no_cash), Palette.Red)
+                }
                 engine.candidates(deptId).forEachIndexed { i, c ->
                     CandidateCard(c, deptId, engine, lang, enabled = engine.canHire(deptId)) {
                         vm.hire(deptId, i, temporary)

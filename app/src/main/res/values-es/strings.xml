@@ -226,6 +226,7 @@
     <string name="candidate_experience">%1$d años de experiencia</string>
     <string name="candidate_salary">%1$s brutos al mes · coste para la empresa: %2$s</string>
     <string name="candidate_output">Rinde ×%1$s</string>
+    <string name="candidates_no_cash">No tienes bastante dinero en el banco para el ordenador del nuevo puesto.</string>
     <string name="hire_this">Contratar</string>
     <string name="worker_row_detail">%1$s en la gestoría · 🏖️ %2$d días pendientes</string>
     <string name="worker_on_vacation">🏖️ De vacaciones: vuelve el %1$s</string>

@@ -4,7 +4,9 @@ Juego idle/tycoon para Android en el que diriges una gestoría: empiezas en un b
 
 La versión 0.3 añade consultas de asiento completo (debe y haber), clientes VIP, temporadas del calendario fiscal, imprevistos, el traspaso de la gestoría con puntos de experiencia, música y efectos de sonido propios y una torre con día y noche.
 
-Autor: Raúl Marian Alecu. Versión 0.3 (24 de noviembre de 2026).
+La versión 0.4 da nombre, perfil, contrato y vacaciones a cada trabajador (con despidos e indemnizaciones según el Estatuto de los Trabajadores), añade un modo práctica con los módulos del ciclo y 20 consultas nuevas.
+
+Autor: Raúl Marian Alecu. Versión 0.4 (8 de diciembre de 2026).
 
 ## Descargar el APK de prueba
 
@@ -38,9 +40,9 @@ Incluye los tests de contabilidad, fiscalidad, cierre del ejercicio, guardado y 
 
 - `core/`: motor del juego en Kotlin puro (contabilidad, impuestos, economía, guardado). No depende de Android.
 - `app/`: app Android con Jetpack Compose (torre de la gestoría y pestañas Plantilla, Equipos, Clientes y Cuentas).
-- `tools/`: `generar_audio.py`, que sintetiza la música y los efectos de sonido (NumPy + FFmpeg).
+- `tools/`: `generar_audio.py`, que sintetiza la música y los efectos de sonido (NumPy + FFmpeg), y `fuente_cifras.py`, que genera la fuente del juego.
 - `docs/`: documento de diseño (`balance-tycoon-gdd.md`) y estado actual (`balance-tycoon-estado-actual.md`).
 
 ## Aviso
 
-Las empresas, clientes y personas que aparecen en el juego son ficticios. Fuente Pixelify Sans con licencia SIL Open Font License 1.1 (`docs/licencias`). La música y los efectos de sonido se han generado por código para este proyecto. El juego simplifica la normativa y no constituye asesoramiento fiscal ni contable.
+Las empresas, clientes y personas que aparecen en el juego son ficticios. Fuente «Balance Pixel», hecha a partir de Pixelify Sans y VT323, con licencia SIL Open Font License 1.1 (`docs/licencias`). La música y los efectos de sonido se han generado por código para este proyecto. El juego simplifica la normativa y no constituye asesoramiento fiscal ni contable.

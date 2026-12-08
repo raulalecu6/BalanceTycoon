@@ -1,12 +1,14 @@
-# Balance Tycoon — Documento de diseño (versión 0.3, 24 de noviembre de 2026)
+# Balance Tycoon — Documento de diseño (versión 0.4, 8 de diciembre de 2026)
 
-> **Título provisional.** El nombre definitivo, el identificador de la aplicación en Google Play y la marca quedan pendientes de decidir y de comprobar en la OEPM[^oepm] y en la propia tienda (ver apartado 17).
+> **Título provisional.** El nombre definitivo, el identificador de la aplicación en Google Play y la marca quedan pendientes de decidir y de comprobar en la OEPM[^oepm] y en la propia tienda (ver apartado 18).
 
 **Autor:** Raúl Marian Alecu · **Proyecto:** juego para Android, portafolio y trabajo final del Ciclo Formativo de Grado Superior de Administración y Finanzas (curso 2026-27).
 
 > **Cambio respecto a la versión 0.1.** El prototipo 0.1 era un conglomerado de tiendas (panadería, cafetería, taller, quesería y bodega). Tras probarlo, se replantea el juego: la empresa del jugador pasa a ser una **gestoría** que resuelve las consultas de clientes cada vez más importantes, crece por plantas dentro de un edificio y se muda a locales más grandes. El motor contable y fiscal de la 0.1 se conserva íntegro.
 
 > **Novedades de la versión 0.3.** Más jugabilidad, aspecto y sonido: consultas de **asiento completo** (debe y haber), **clientes VIP**, **temporadas** del calendario fiscal, **imprevistos** (averías, gripe y jornadas de networking), **traspaso de la gestoría** con puntos de experiencia (prestigio), **música y efectos de sonido** propios, vibración y una torre con más vida (noche según la hora real, coches, clientes haciendo cola y decoración que mejora con cada local).
+
+> **Novedades de la versión 0.4.** **Plantilla con personalidad** (trabajadores con nombre, perfil, antigüedad, contrato, vacaciones y despidos con indemnización según el Estatuto de los Trabajadores), **modo práctica** con los módulos del ciclo y diplomas que mejoran la gestoría, **20 consultas nuevas** y una fuente propia, «Balance Pixel», en la que las cifras se leen sin confusión.
 
 ---
 
@@ -42,7 +44,8 @@ Los juegos idle de empresas, como *AdVenture Capitalist* o *Tiny Tower*, han dem
 ## 3. Bucle de juego
 
 - **Bucle activo (segundos):** tocar las plantas sin plantilla para tramitar expedientes a mano, responder las consultas de los clientes que llegan a recepción (de opción múltiple o de asiento completo) y atender los imprevistos.
-- **Bucle de crecimiento (minutos):** ampliar la cartera de cada departamento, contratar trabajadores, formarlos y renovar sus ordenadores.
+- **Bucle de crecimiento (minutos):** ampliar la cartera de cada departamento, elegir entre los currículos del mes, formar a la plantilla, repartir sus vacaciones y renovar sus ordenadores.
+- **Bucle de estudio (cuando el jugador quiera):** sesiones de práctica de los módulos del ciclo cuyos diplomas mejoran la gestoría para siempre.
 - **Bucle de reputación (horas):** las consultas bien resueltas suben la reputación, que trae clientes más importantes, con más patrimonio y mayores honorarios, y abre locales más grandes.
 - **Bucle contable (horas):** cierres mensuales (nóminas, alquiler, suministros y amortizaciones), trimestrales (IVA, retenciones y seguro) y anuales (Impuesto sobre Sociedades y reparto del resultado), con temporadas en las que cada departamento tiene más trabajo.
 - **Bucle de prestigio (días):** cuando la gestoría ya es grande, se puede traspasar y fundar otra desde cero con puntos de experiencia que aceleran toda la partida siguiente.
@@ -86,10 +89,43 @@ Cada departamento factura honorarios por los expedientes que tramita (705 Presta
 
 ## 6. Plantilla, formación y equipos
 
-- **Trabajadores:** el primero automatiza el departamento y cada uno más suma lo mismo que uno de los actuales. El número de puestos por planta depende del local (de 2 a 6). Cada contratación compra el ordenador del nuevo puesto (217) y el salario se paga cada mes con su Seguridad Social y su retención de IRPF.
+- **Trabajadores:** el primero automatiza el departamento y los siguientes suman su rendimiento, que depende de su perfil y de su antigüedad. El número de puestos por planta depende del local (de 2 a 6). Cada contratación compra el ordenador del nuevo puesto (217), salvo que quede uno libre, y el salario se paga cada mes con su Seguridad Social y su retención de IRPF.
 - **Formación:** cinco niveles por departamento, +15% de honorarios cada uno. Se contabiliza en 649 Otros gastos sociales y está exenta de IVA por impartirla un centro autorizado. El nivel máximo depende de la reputación.
 - **Equipos informáticos:** seis niveles por departamento (multiplicadores ×1 a ×2,5). El nivel máximo depende del local. Al renovar, los ordenadores antiguos **se dan de baja**: se cancela su amortización acumulada (2817) y el valor pendiente es una pérdida (671).
 - **Programa de gestión:** cinco módulos comunes a toda la gestoría (×1,1 a ×1,7), registrados como aplicaciones informáticas (206) y amortizados en tres años (680).
+
+### 6.1 Perfiles y contratación
+
+Cada mes llegan **tres currículos** por departamento, con nombre, estudios, años de experiencia, perfil y sueldo; se renuevan también después de cada contratación. Los nombres son ficticios y reflejan la población de la zona (incluidos algunos de origen rumano y marroquí).
+
+| Perfil | Rendimiento | Sueldo | Efecto especial |
+|---|---|---|---|
+| 🙂 Cumplidor/a | ×1 | ×1 | — |
+| ⚡ Ágil | ×1,2 | ×1,1 | — |
+| 🎖️ Veterano/a | ×1,35 | ×1,4 | — |
+| 🌱 Junior | ×0,75 | ×0,8 | Al cumplir un año pasa a cumplidor y cobra el sueldo del puesto |
+| 🔍 Meticuloso/a | ×1 | ×1,05 | Las consultas que resuelve su equipo se cobran al 75% (no al 50%) y dan +1 de reputación |
+| 🤝 Don de gentes | ×1 | ×1,05 | Los clientes VIP de su departamento esperan dos días más |
+
+- **Antigüedad:** +4% de rendimiento por cada año completo en la gestoría, hasta +20%.
+- **Contrato indefinido:** sin fecha de fin; para prescindir de la persona hay que despedirla.
+- **Contrato temporal por circunstancias de la producción:** dura seis meses (art. 15.2 ET) y termina solo, con una indemnización de 12 días de salario por año trabajado (art. 49.1.c ET). El juego recuerda que, para temporadas que se repiten cada año, la ley prevé el contrato fijo discontinuo (art. 16 ET).
+
+### 6.2 Vacaciones
+
+Cada trabajador tiene **30 días naturales** al año (art. 38 ET), proporcionales si entra a mitad de año. El jugador puede enviarlo de vacaciones en bloques de 15 días; si no lo hace, se van 15 días en agosto (escalonados para no dejar el departamento vacío) y el resto en diciembre. Quien está de vacaciones cobra su sueldo, pero no tramita expedientes, así que conviene repartirlas fuera de la temporada alta de su departamento (apartado 9). En la torre, su mesa aparece vacía con una sombrilla.
+
+### 6.3 Despidos y finiquito
+
+| Tipo | Indemnización | Tope | Preaviso | Cuándo se permite |
+|---|---|---|---|---|
+| Objetivo por causas económicas (arts. 52 y 53 ET) | 20 días por año | 12 mensualidades | 15 días (se pagan) | Solo si la gestoría tiene pérdidas en el último ejercicio o en el actual |
+| Improcedente (art. 56 ET) | 33 días por año | 24 mensualidades | — | Siempre |
+| Fin de contrato temporal (art. 49.1.c ET) | 12 días por año | — | — | Automático a los seis meses |
+
+- **Salario diario:** sueldo anual (doce pagos con las extras prorrateadas) entre 365; los periodos de menos de un año se prorratean.
+- **Contabilidad:** la indemnización se paga en el momento (641 a 572), sin retención ni cuota porque en la cuantía legal está exenta de IRPF (art. 7.e LIRPF) y no cotiza. Las **vacaciones no disfrutadas** y el **preaviso** son salario y se suman a la nómina del mes (640 y 642 con su retención y su cuota).
+- **Ordenador:** se queda en el puesto; la siguiente contratación no necesita comprar otro.
 
 ---
 
@@ -104,7 +140,7 @@ Cada departamento factura honorarios por los expedientes que tramita (705 Presta
 | 🏦 Grandes empresas | 2.500 | ×3,2 | 100% a 60 días |
 | 💎 Grupos y grandes patrimonios | 6.500 | ×4,5 | 100% a 60 días |
 
-- **Consultas:** cada dos días contables llega una consulta de un cliente ficticio (máximo seis pendientes). Hay **49 consultas** repartidas por departamento y tipo de cliente: tipos de IVA, modelos 130, 111, 303, 347, 349, 202 y 190, recargo de equivalencia, SII, alta en la Seguridad Social, indemnizaciones, registro de jornada, cuentas del PGC, plazos de las cuentas anuales, capital mínimo de la S.L. y la S.A., reserva legal, causas de disolución, tipos del IS, ratios de liquidez, fondo de maniobra, leasing, punto muerto, VAN, Impuesto sobre el Patrimonio, base del ahorro, traspasos de fondos, donaciones y exención de dividendos.
+- **Consultas:** cada dos días contables llega una consulta de un cliente ficticio (máximo seis pendientes). Hay **61 consultas** repartidas por departamento y tipo de cliente: tipos de IVA, modelos 130, 111, 303, 347, 349, 202 y 190, recargo de equivalencia, SII, alta en la Seguridad Social, indemnizaciones, registro de jornada, cuentas del PGC, plazos de las cuentas anuales, capital mínimo de la S.L. y la S.A., reserva legal, causas de disolución, tipos del IS, ratios de liquidez, fondo de maniobra, leasing, punto muerto, VAN, Impuesto sobre el Patrimonio, base del ahorro, traspasos de fondos, donaciones y exención de dividendos. La 0.4 añade facturas simplificadas en hostelería, alquiler de vivienda, vacaciones, contrato fijo discontinuo, periodificación de gastos, variación de existencias, sociedad unipersonal, responsabilidad de los administradores, ratio de endeudamiento, rentabilidad económica, planes de pensiones y tributación de las ganancias en bolsa.
 - **Bien resuelta:** se factura la consulta (unos 90 segundos de facturación), suma 3 puntos de reputación más el nivel del cliente y alarga la racha (+2% de honorarios por acierto, hasta +20%).
 - **Mal resuelta:** la rectificación es gratuita y se pierden 3 puntos.
 - **Sin responder:** a los diez días la resuelve el equipo a mitad de precio y suma 1 punto, de forma que la partida también avanza mientras el jugador está fuera.
@@ -116,16 +152,16 @@ Un 35% de las consultas son **asientos completos**: el cliente describe una oper
 
 - **Recompensa:** honorarios ×1,5 y 2 puntos más de reputación que una consulta de opción múltiple.
 - **Importes variables:** cada vez que llega una consulta se sortea una base distinta dentro de un rango, y las líneas se calculan con su porcentaje (IVA, retenciones, Seguridad Social…), de modo que el asiento siempre cuadra.
-- **Catálogo (26 asientos):**
+- **Catálogo (34 asientos):**
 
 | Departamento | Operaciones | Asientos |
 |---|---|---|
-| 🧾 Fiscal | Venta a crédito, compra de fruta al 4%, factura de un profesional con retención, liquidación del IVA, venta al contado en caja y pago fraccionado del IS | 430 a 700 + 477 · 600 + 472 a 400 · 623 + 472 a 4751 + 572 · 477 a 472 + 4750 · 570 a 700 + 477 · 473 a 572 |
-| 👥 Laboral | Nómina, pago de los seguros sociales, pago de la nómina y modelo 111 | 640 + 642 a 476 + 4751 + 465 · 476 a 572 · 465 a 572 · 4751 a 572 |
-| 📒 Contabilidad | Ordenador, alquiler a una empresa y a un particular, seguro, cobro de un cliente y amortización de una furgoneta | 217 + 472 a 572 · 621 + 472 a 572 · 621 + 472 a 4751 + 572 · 625 a 572 · 572 a 430 · 681 a 2818 |
+| 🧾 Fiscal | Venta a crédito, compra de fruta al 4%, factura de un profesional con retención, liquidación del IVA, venta al contado en caja, pago fraccionado del IS y material de oficina | 430 a 700 + 477 · 600 + 472 a 400 · 623 + 472 a 4751 + 572 · 477 a 472 + 4750 · 570 a 700 + 477 · 473 a 572 · 629 + 472 a 572 |
+| 👥 Laboral | Nómina, pago de los seguros sociales, pago de la nómina, modelo 111, curso de formación e indemnización por despido | 640 + 642 a 476 + 4751 + 465 · 476 a 572 · 465 a 572 · 4751 a 572 · 649 a 572 · 641 a 572 |
+| 📒 Contabilidad | Ordenador, alquiler a una empresa y a un particular, seguro, cobro de un cliente, amortización de una furgoneta, factura de la luz y reparación | 217 + 472 a 572 · 621 + 472 a 572 · 621 + 472 a 4751 + 572 · 625 a 572 · 572 a 430 · 681 a 2818 · 628 + 472 a 572 · 622 + 472 a 410 |
 | ⚖️ Mercantil | Constitución, reparto del resultado, pago del dividendo y aplicación de pérdidas | 572 a 100 · 129 a 112 + 113 + 526 · 526 a 4751 + 572 · 121 a 129 |
-| 📈 Consultoría | Préstamo, intereses, Impuesto sobre Sociedades y reclasificación a corto plazo | 572 a 170 · 662 a 572 · 6300 a 473 + 4752 · 170 a 520 |
-| 💎 Patrimonios | Compra de acciones y cobro de dividendos con retención | 540 a 572 · 572 + 473 a 760 |
+| 📈 Consultoría | Préstamo, intereses, Impuesto sobre Sociedades, reclasificación a corto plazo, comisión bancaria y cuota del préstamo | 572 a 170 · 662 a 572 · 6300 a 473 + 4752 · 170 a 520 · 626 a 572 · 520 + 662 a 572 |
+| 💎 Patrimonios | Compra y venta de acciones y cobro de dividendos con retención | 540 a 572 · 572 a 540 + 766 · 572 + 473 a 760 |
 
 ### 7.2 Clientes VIP
 
@@ -193,9 +229,26 @@ Desde el edificio de oficinas de Ciudad Real, el jugador puede **vender las part
 
 ---
 
-## 12. Motor contable
+## 12. Modo práctica
 
-### 12.1 Asientos que genera el juego
+Una pestaña propia, **Práctica**, permite repasar los módulos del ciclo con sesiones de ocho preguntas por tema. Se mezclan preguntas fijas (con su artículo o norma en la explicación) y **ejercicios de cálculo con cifras nuevas cada vez**, que se corrigen con el esquema **datos → fórmula → solución** y cuyos distractores son los errores habituales (usar 365 días en lugar de 360, olvidar la comisión, aplicar el IRPF sobre el neto, quitar el IVA restando el porcentaje…).
+
+| Módulo | Temas | Mejora |
+|---|---|---|
+| 📒 Contabilidad y Fiscalidad | El PGC y sus cuentas · IVA (liquidación, base a partir del total, descuentos en factura) · Inmovilizado y amortización (cuota lineal, primer año prorrateado, venta con beneficio o pérdida) | Contabilidad y Fiscal |
+| 💶 Gestión Financiera | Capitalización simple y compuesta (capital final, capital inicial, TAE) · Descuento y rentas (descuento comercial, valor actual y final de rentas) · Cuentas de crédito y préstamos (liquidación de una cuenta de crédito, intereses de una cuenta corriente con retención, cuota del sistema francés) | Consultoría y Patrimonios |
+| 👥 Gestión de Recursos Humanos | Contratos y jornada · La nómina (base de cotización con prorrata de pagas, cuota del trabajador en 2026, líquido a percibir) · Vacaciones y despidos (indemnizaciones, vacaciones generadas) | Laboral |
+| ⚖️ Documentación jurídica y empresarial | Sociedades mercantiles · Cuentas anuales y plazos · Facturas y documentos | Mercantil |
+
+- **Diploma:** aprobar un tema por primera vez (6 aciertos de 8) da un diploma que sube un **5%** la facturación de los departamentos del módulo, para siempre. Con los doce diplomas, cada departamento gana un +15% (Laboral y Mercantil, que dependen de un solo módulo, también hasta +15%).
+- **Se conserva al traspasar la gestoría:** lo aprendido es del jugador, no de la sociedad.
+- **Sin límite de intentos:** se guarda la mejor nota de cada tema; repetir no da más diplomas, así que no se puede abusar de él para avanzar.
+
+---
+
+## 13. Motor contable
+
+### 13.1 Asientos que genera el juego
 
 | Hecho | Asiento |
 |---|---|
@@ -209,7 +262,8 @@ Desde el edificio de oficinas de Ciudad Real, el jugador puede **vender las part
 | Obras del local | 215 + 472 a 572 |
 | Honorarios del día (asiento resumen) | 572 / 430 a 705 + 477 |
 | Honorarios de una consulta | 572 a 705 + 477 |
-| Nóminas | 640 + 642 a 476 + 4751 + 465; después 465 a 572 |
+| Nóminas (incluido el finiquito del mes) | 640 + 642 a 476 + 4751 + 465; después 465 a 572 |
+| Indemnización por despido o fin de contrato temporal | 641 a 572 |
 | Alquiler | 621 + 472 a 4751 + 410; después 410 a 572 |
 | Suministros | 628 + 472 a 410; después 410 a 572 |
 | Seguro trimestral (exento) | 625 a 572 |
@@ -221,34 +275,34 @@ Desde el edificio de oficinas de Ciudad Real, el jugador puede **vender las part
 | Regularización, cierre y apertura | Grupos 6 y 7 contra 129; cierre y reapertura de todas las cuentas |
 | Reparto del resultado | 129 a 112 + 121 + 113 + 526 |
 
-Los asientos de las consultas del apartado 7.1 son de los clientes y no se registran en el diario de la gestoría; solo se factura la consulta.
+Los asientos de las consultas del apartado 7.1 y los ejercicios del modo práctica son de clientes o supuestos y no se registran en el diario de la gestoría; solo se factura la consulta.
 
-### 12.2 Fiscalidad y plazos
+### 13.2 Fiscalidad y plazos
 
 Se conserva todo lo del prototipo 0.1: IVA trimestral con compensación, retenciones de los modelos 111, 115 y 123, seguros sociales domiciliados, Impuesto sobre Sociedades con los tipos de 2026 a 2029 de la Ley 7/2024 (nueva creación, microempresa, reducida dimensión y general), compensación de bases negativas, reserva legal (art. 274 LSC) y límite de dividendos (art. 273 LSC). Como la empresa es una gestoría, su propio **departamento fiscal presenta los modelos el último día de plazo** sin recargo, y el jugador puede pagarlos antes desde la pestaña de impuestos.
 
 ---
 
-## 13. Ritmo y equilibrio
+## 14. Ritmo y equilibrio
 
 Un día contable dura 30 segundos reales (un mes, 15 minutos; un ejercicio, unas 3 horas) y el progreso fuera de la aplicación llega hasta 8 horas. Mediciones con un jugador automático que acierta el 85% de las consultas:
 
-| Hito | Minuto de juego activo (0.3) | Minuto en la 0.2 |
-|---|---|---|
-| Primer trabajador (Fiscal) | 4 | 4 |
-| Apertura de Laboral | 11 | 12 |
-| Clientes «Comercios y hostelería» y mudanza a la plaza | 26-27 | 27-30 |
-| Apertura de Contabilidad | 27,5 | 30 |
-| Clientes «Pymes», apertura de Mercantil y mudanza a Ciudad Real (desde aquí se puede traspasar) | 69 | 73-92 |
-| Clientes «Medianas empresas» y mudanza a Madrid | 180-182 | 210-240 |
-| Clientes «Grandes empresas» y torre | 425-432 | 500-530 |
-| Apertura de Patrimonios | 481 | ≈ 540 |
+| Hito | Minuto (0.4) | Minuto (0.3) | Minuto (0.2) |
+|---|---|---|---|
+| Primer trabajador (Fiscal) | 4 | 4 | 4 |
+| Apertura de Laboral | 10 | 11 | 12 |
+| Clientes «Comercios y hostelería» y mudanza a la plaza | 26 | 26-27 | 27-30 |
+| Apertura de Contabilidad | 26 | 27,5 | 30 |
+| Clientes «Pymes», apertura de Mercantil y mudanza a Ciudad Real (desde aquí se puede traspasar) | 66-67 | 69 | 73-92 |
+| Clientes «Medianas empresas» y mudanza a Madrid | 172-175 | 180-182 | 210-240 |
+| Clientes «Grandes empresas» y torre | 401-405 | 425-432 | 500-530 |
+| Apertura de Patrimonios | 438 | 481 | ≈ 540 |
 
-Primer ejercicio: unos 170 M€ de honorarios y 11,9 M€ de resultado (90 M€ y 5,5 M€ en la 0.2). La 0.3 va entre un 10% y un 20% más rápida por las consultas de asiento, los VIP y las temporadas; no se ha reequilibrado a propósito hasta que el juego se pruebe con personas. Se trata de una medición con un jugador automático que no se detiene; un jugador humano irá más despacio.
+Primer ejercicio: unos 225 M€ de honorarios y 22,9 M€ de resultado (170 M€ y 11,9 M€ en la 0.3). Los hitos llegan hasta un 6% antes que en la 0.3, pero la facturación anual crece entre un 25% y un 42% porque el jugador automático contrata perfiles ágiles y veteranos y la plantilla gana antigüedad. No incluye los diplomas del modo práctica, que el jugador automático no hace. No se ha reequilibrado a propósito hasta que el juego se pruebe con personas; un jugador humano irá más despacio.
 
 ---
 
-## 14. Monetización
+## 15. Monetización
 
 - **Anuncios recompensados (opcionales):** honorarios ×2 durante 2 horas reales y, más adelante, duplicar lo ganado fuera de la aplicación.
 - **Compra única «Premium» (estimación: 3,99 €):** elimina los anuncios, deja el turbo ×2 permanente y desbloquea decoraciones de la torre.
@@ -259,36 +313,38 @@ Se usará Google AdMob con el SDK de consentimiento UMP (obligatorio en la UE) y
 
 ---
 
-## 15. Arquitectura técnica
+## 16. Arquitectura técnica
 
-- **Módulo `core` (Kotlin puro):** plan de cuentas, libro diario y mayor, informes, reglas fiscales, catálogo (departamentos, locales, tipos de cliente, equipos, software), consultas, motor del juego, jugador automático y guardado. Se prueba con JUnit sin emulador (35 tests y una simulación de equilibrio).
-- **Módulo `app` (Android):** Jetpack Compose con un tema propio (paneles verde petróleo, botones menta, fuente Pixelify Sans). La torre se dibuja con `Canvas` en «píxeles de juego», sin imágenes externas.
+- **Módulo `core` (Kotlin puro):** plan de cuentas, libro diario y mayor, informes, reglas fiscales, catálogo (departamentos, locales, tipos de cliente, equipos, software), consultas, motor del juego, jugador automático y guardado. Se prueba con JUnit sin emulador (47 tests y una simulación de equilibrio).
+- **Módulo `app` (Android):** Jetpack Compose con un tema propio (paneles verde petróleo, botones menta, fuente Balance Pixel). La torre se dibuja con `Canvas` en «píxeles de juego», sin imágenes externas.
 - **Sonido:** `SoundPool` para los efectos y `MediaPlayer` para la música, con los archivos OGG en `res/raw`.
-- **Guardado:** JSON propio en el almacenamiento interno. La versión 3 del formato carga sin problemas las partidas de la 0.2 (los datos nuevos empiezan vacíos); la del prototipo 0.1 no es compatible y se guarda aparte.
+- **Fuente:** `tools/fuente_cifras.py` (con fontTools) genera «Balance Pixel» a partir de Pixelify Sans, fijada en su peso normal, y de las cifras de VT323, escaladas a la misma altura.
+- **Guardado:** JSON propio en el almacenamiento interno. La versión 4 del formato carga las partidas de la 0.2 y la 0.3 (a los trabajadores sin nombre se les asigna uno con perfil cumplidor); la del prototipo 0.1 no es compatible y se guarda aparte.
 - **Integración continua:** GitHub Actions ejecuta los tests, compila el APK, lo publica en la release «ultima-version» y lo prueba en un emulador Android 14, del que publica capturas en la release «capturas».
 
 ---
 
-## 16. Hoja de ruta
+## 17. Hoja de ruta
 
-| Bloque | Prototipo 0.2 | Versión 0.3 (actual) | Versión 1.0 (publicación) |
-|---|---|---|---|
-| Edificio | 6 departamentos, 5 locales | Noche real, coches, cola de clientes, decoración por local, confeti | Decoración comprable y mascotas |
-| Consultas | 49, de opción múltiple | 49 de opción múltiple y 26 de asiento completo, clientes VIP | 150 o más y modo profesor |
-| Eventos | — | 6 temporadas y 4 imprevistos | Más imprevistos (inspección, subvenciones) |
-| Plantilla | Contratar y formar | Igual | Perfiles con nombre, vacaciones y despidos con indemnización |
-| Progresión | Reputación y mudanzas | Traspaso con puntos de experiencia | Logros y mejoras permanentes con la experiencia |
-| Monetización | Punto de enganche simulado | Igual | AdMob, UMP y Play Billing |
-| Sonido | — | Música, efectos y vibración propios | Más pistas (una por local) |
+| Bloque | 0.2 | 0.3 | 0.4 (actual) | 1.0 (publicación) |
+|---|---|---|---|---|
+| Edificio | 6 departamentos, 5 locales | Noche real, coches, cola de clientes, decoración por local, confeti | Cada trabajador con su aspecto; mesas de vacaciones | Decoración comprable y mascotas |
+| Consultas | 49 de opción múltiple | + 26 de asiento completo y clientes VIP | 61 de opción múltiple y 34 de asiento | 150 o más y modo profesor |
+| Aprendizaje | — | — | Modo práctica: 4 módulos, 12 temas, ejercicios de cálculo y diplomas | Más módulos y estadísticas por tema |
+| Eventos | — | 6 temporadas y 4 imprevistos | Igual | Más imprevistos (inspección, subvenciones) |
+| Plantilla | Contratar y formar | Igual | Perfiles, antigüedad, contratos, vacaciones y despidos con indemnización | Bajas médicas y permisos |
+| Progresión | Reputación y mudanzas | Traspaso con puntos de experiencia | Diplomas que se conservan al traspasar | Logros y mejoras permanentes |
+| Monetización | Punto de enganche simulado | Igual | Igual | AdMob, UMP y Play Billing |
+| Sonido | — | Música, efectos y vibración propios | Igual | Más pistas (una por local) |
 
 ---
 
-## 17. Legal, marca y decisiones pendientes
+## 18. Legal, marca y decisiones pendientes
 
 - **Nombre y marca:** comprobar el nombre definitivo en la OEPM, la EUIPO y Google Play antes de fijar el identificador, que no se puede cambiar una vez publicada la aplicación.
-- **Datos ficticios:** todos los clientes, arrendadores y empresas son inventados.
+- **Datos ficticios:** todos los clientes, trabajadores, arrendadores y empresas son inventados.
 - **Aviso educativo:** el juego simplifica la normativa (retención media, cotización media, amortización por grupos) y no constituye asesoramiento.
-- **Fuente:** Pixelify Sans, con licencia SIL Open Font License 1.1 (copia en `docs/licencias`).
+- **Fuente:** «Balance Pixel», versión modificada de Pixelify Sans con las cifras de VT323. Ambas tienen licencia SIL Open Font License 1.1, que permite modificarlas si se distribuye el resultado con la misma licencia y con otro nombre (copias en `docs/licencias`).
 - **Música y efectos:** generados por código para el proyecto, sin licencias de terceros.
 - **Pendiente de decidir:** nombre definitivo, precio del Premium y si el jugador elige su avatar y el nombre de la gestoría.
 
@@ -304,17 +360,24 @@ Se usará Google AdMob con el SDK de consentimiento UMP (obligatorio en la UE) y
 - España. (1994). *Ley 29/1994, de 24 de noviembre, de Arrendamientos Urbanos*. https://www.boe.es/buscar/act.php?id=BOE-A-1994-26003
 - España. (2006). *Ley 35/2006, de 28 de noviembre, del Impuesto sobre la Renta de las Personas Físicas*. https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764
 - España. (2007). *Real Decreto 1515/2007, de 16 de noviembre, por el que se aprueba el Plan General de Contabilidad de Pequeñas y Medianas Empresas*. https://www.boe.es/buscar/act.php?id=BOE-A-2007-19966
+- España. (2003). *Ley 58/2003, de 17 de diciembre, General Tributaria*. https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186
 - España. (2010). *Real Decreto Legislativo 1/2010, de 2 de julio, por el que se aprueba el texto refundido de la Ley de Sociedades de Capital*. https://www.boe.es/buscar/act.php?id=BOE-A-2010-10544
+- España. (2012). *Real Decreto 1619/2012, de 30 de noviembre, por el que se aprueba el Reglamento por el que se regulan las obligaciones de facturación*. https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696
 - España. (2013). *Ley 14/2013, de 27 de septiembre, de apoyo a los emprendedores y su internacionalización*. https://www.boe.es/buscar/act.php?id=BOE-A-2013-10074
 - España. (2014). *Ley 27/2014, de 27 de noviembre, del Impuesto sobre Sociedades*. https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
 - España. (2015). *Real Decreto Legislativo 2/2015, de 23 de octubre, por el que se aprueba el texto refundido de la Ley del Estatuto de los Trabajadores*. https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430
+- España. (2015). *Real Decreto Legislativo 8/2015, de 30 de octubre, por el que se aprueba el texto refundido de la Ley General de la Seguridad Social*. https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724
+- España. (2021). *Real Decreto-ley 32/2021, de 28 de diciembre, de medidas urgentes para la reforma laboral, la garantía de la estabilidad en el empleo y la transformación del mercado de trabajo*. https://www.boe.es/buscar/act.php?id=BOE-A-2021-21788
 - España. (2022). *Ley 18/2022, de 28 de septiembre, de creación y crecimiento de empresas*. https://www.boe.es/buscar/act.php?id=BOE-A-2022-15818
+- España. (2023). *Real Decreto-ley 2/2023, de 16 de marzo, de medidas urgentes para la ampliación de derechos de los pensionistas […]* (mecanismo de equidad intergeneracional). https://www.boe.es/buscar/act.php?id=BOE-A-2023-6967
 - España. (2023). *Real Decreto-ley 5/2023, de 28 de junio* (modificaciones estructurales de sociedades mercantiles, libro primero). https://www.boe.es/buscar/act.php?id=BOE-A-2023-15135
 - España. (2024). *Ley 7/2024, de 20 de diciembre, por la que se establecen un Impuesto Complementario […] y se modifican otras normas tributarias*. https://www.boe.es/buscar/act.php?id=BOE-A-2024-26694
 
 *Herramientas y recursos*
 
+- fontTools. (s. f.). *fontTools* (biblioteca de Python para manipular fuentes). https://github.com/fonttools/fonttools
 - Google Fonts. (s. f.). *Pixelify Sans*. https://fonts.google.com/specimen/Pixelify+Sans
+- Google Fonts. (s. f.). *VT323*. https://fonts.google.com/specimen/VT323
 - ReactiveCircus. (s. f.). *Android Emulator Runner* (GitHub Action). https://github.com/ReactiveCircus/android-emulator-runner
 
 ---
