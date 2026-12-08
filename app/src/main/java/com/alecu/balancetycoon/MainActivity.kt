@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Solo en la versión de pruebas: «tab» abre una pestaña, «night» fuerza el día (0) o la noche (1)
+     * «candidates» abre los currículos de un departamento, «practice» empieza una sesión de práctica
      * y «demo_minutes» prepara una partida avanzada con el jugador automático. Se usan para las
      * capturas automáticas de GitHub Actions.
      */
@@ -42,6 +43,8 @@ class MainActivity : ComponentActivity() {
         if (night >= 0f) vm.nightOverride = night
         val demo = intent.getIntExtra("demo_minutes", 0)
         if (demo > 0) vm.requestDemo(demo)
+        intent.getStringExtra("candidates")?.let { vm.candidatesFor = it }
+        intent.getStringExtra("practice")?.let { vm.startPractice(it) }
     }
 
     override fun onStart() {

@@ -9,7 +9,13 @@ import com.alecu.balancetycoon.core.tax.CorporateTaxRegime
 class DeptState(val id: String) {
     /** Nivel de cartera: cuántos clientes atiende. 0 = departamento cerrado. */
     var level: Int = 0
-    var workers: Int = 0
+    /** Plantilla del departamento, con nombre, perfil, contrato y vacaciones. */
+    val staff: MutableList<Worker> = mutableListOf()
+    val workers: Int get() = staff.size
+    /** Ordenadores comprados (quedan en su puesto aunque alguien se vaya). */
+    var computers: Int = 0
+    /** Contrataciones hechas, para renovar los currículos tras cada una. */
+    var hires: Int = 0
     var training: Int = 0
     var equipmentTier: Int = 0
     /** Expediente manual en marcha (solo cuando no hay trabajadores). */
@@ -22,14 +28,16 @@ class DeptState(val id: String) {
     /** Honorarios del día aún no contabilizados (se anotan en un asiento resumen al cerrar el día). */
     var todayRevenue: Long = 0
     var todayCycles: Long = 0
-    /** Suma de trabajadores por día del mes, para prorratear las nóminas de quien entra a mitad de mes. */
-    var workerDaysThisMonth: Long = 0
+    /** Suma diaria de los sueldos mensuales de la plantilla: a fin de mes, entre los días del mes, da la nómina. */
+    var payrollAccrued: Long = 0
     var lifetimeRevenue: Long = 0
     /** Expedientes terminados desde el inicio (para la animación de la torre). */
     var completedCycles: Long = 0
 
-    /** Puestos con ordenador: al menos el de la persona que abre el departamento. */
+    /** Puestos ocupados: al menos el de la persona que abre el departamento. */
     val desks: Int get() = maxOf(1, workers)
+
+    fun worker(id: Int): Worker? = staff.firstOrNull { it.id == id }
 }
 
 /** Cobro (430) o pago (400/410) aplazado que vence en una fecha. */
@@ -146,6 +154,14 @@ class GameState(val startYear: Int) {
     // Prestigio: puntos de experiencia de las gestorías anteriores (+10 % de honorarios cada uno)
     var experience: Int = 0
     var prestigeCount: Int = 0
+
+    // Plantilla: identificadores, semilla de los currículos y finiquitos que se pagan con la nómina del mes
+    var nextWorkerId: Int = 1
+    var seedBase: Long = 0x5EED_2026L
+    var settlementGross: Long = 0
+
+    // Modo práctica: mejor nota de cada tema (sobre el número de preguntas de la sesión)
+    val practiceBest: LinkedHashMap<String, Int> = LinkedHashMap()
 
     var boostUntil: Double = 0.0
     var rngState: Long = 88172645463325252L

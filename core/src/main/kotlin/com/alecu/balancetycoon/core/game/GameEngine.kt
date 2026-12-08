@@ -101,7 +101,7 @@ class GameEngine(val state: GameState) {
         const val VIP_DAYS = 3L
         const val VIP_FEE = 3.0
         const val REP_VIP_LOST = 2L
-        /** Cada punto de experiencia de gestorías anteriores suma un 10 % a los honorarios. */
+        /** Cada punto de experiencia de gestorías anteriores suma un 10% a los honorarios. */
         const val EXPERIENCE_STEP = 0.10
         const val PRESTIGE_MIN_OFFICE = 2
         val INITIAL_CAPITAL: Long = Money.euros(3_000L)
@@ -111,6 +111,7 @@ class GameEngine(val state: GameState) {
             val s = GameState(startYear)
             s.companyName = companyName
             s.rngState = if (seed == 0L) 88172645463325252L else seed
+            s.seedBase = s.rngState * 31L + startYear
             val engine = GameEngine(s)
             engine.setupNewCompany()
             return engine
@@ -155,7 +156,7 @@ class GameEngine(val state: GameState) {
     fun deptAvailable(id: String): Boolean = Departments.indexOf(id) < office().floors
     fun deptOpen(id: String): Boolean = dept(id).level > 0
 
-    /** Racha de consultas bien resueltas (+2 % por acierto, máx. +20 %), turbo ×2, software, clientes y experiencia. */
+    /** Racha de consultas bien resueltas (+2% por acierto, máx. +20%), turbo ×2, software, clientes y experiencia. */
     fun globalMultiplier(): Double {
         val streakBonus = 1.0 + min(state.streak, STREAK_CAP) * STREAK_STEP
         val boost = if (boostActive()) 2.0 else 1.0
@@ -176,11 +177,18 @@ class GameEngine(val state: GameState) {
 
     fun incidentFor(id: String): Incident? = state.incidents.firstOrNull { it.dept == id }
 
-    /** Multiplicador propio del departamento: trabajadores, equipos y formación. */
+    /** Multiplicador propio del departamento: plantilla, equipos, formación y diplomas del modo práctica. */
     fun deptMultiplier(id: String): Double {
         val d = dept(id)
-        return max(1, d.workers) * EquipmentTiers.get(d.equipmentTier).multiplier * Departments.trainingMultiplier(d.training)
+        return staffPower(id) * EquipmentTiers.get(d.equipmentTier).multiplier *
+            Departments.trainingMultiplier(d.training) * practiceMultiplier(id)
     }
+
+    /**
+     * Rendimiento de la plantilla presente: suma del de cada trabajador (perfil y antigüedad); quien
+     * está de vacaciones no cuenta. Si no hay nadie, el jefe cubre el puesto como una persona.
+     */
+    fun staffPower(id: String): Double = max(1.0, dept(id).staff.sumOf { it.productivity(state.day) })
 
     fun cycleSeconds(id: String): Double {
         val def = Departments.get(id)
@@ -207,7 +215,7 @@ class GameEngine(val state: GameState) {
     /** Coste sin IVA de comprar [count] niveles de cartera. */
     fun upgradeCost(id: String, count: Int): Long = Departments.costOf(Departments.get(id), dept(id).level, count)
 
-    /** Dinero necesario en el banco (coste más IVA soportado del 21 %, y el primer ordenador si se abre). */
+    /** Dinero necesario en el banco (coste más IVA soportado del 21%, y el primer ordenador si se abre). */
     fun upgradeCashNeeded(id: String, count: Int): Long {
         val cost = upgradeCost(id, count)
         val pc = if (dept(id).level == 0) EquipmentTiers.get(0).price else 0L
@@ -233,10 +241,16 @@ class GameEngine(val state: GameState) {
 
     fun maxWorkers(): Int = office().desksPerFloor
 
-    /** Dinero necesario para contratar: el ordenador del nuevo puesto (el primero aprovecha el que ya hay). */
+    /** Dinero necesario para contratar: el ordenador del nuevo puesto, salvo que quede uno libre. */
     fun hireCashNeeded(id: String): Long {
         val d = dept(id)
-        return if (d.workers == 0) 0L else withVat(EquipmentTiers.get(d.equipmentTier).price)
+        return if (d.workers < max(1, d.computers)) 0L else withVat(EquipmentTiers.get(d.equipmentTier).price)
+    }
+
+    /** Currículos del mes para el departamento (cambian cada mes y después de cada contratación). */
+    fun candidates(id: String): List<Candidate> {
+        val d = date()
+        return Staff.candidates(state.seedBase, id, d.year * 12 + d.month, dept(id).hires, Departments.get(id).salary)
     }
 
     fun canHire(id: String): Boolean {
@@ -244,11 +258,11 @@ class GameEngine(val state: GameState) {
         return d.level > 0 && d.workers < maxWorkers() && cash() >= hireCashNeeded(id)
     }
 
-    /** Coste mensual de un trabajador más (salario bruto más cuota patronal). */
-    fun workerMonthlyCost(id: String): Long {
-        val salary = Departments.get(id).salary
-        return salary + Money.pct(salary, SocialSecurity.EMPLOYER)
-    }
+    /** Coste mensual de un trabajador con el sueldo del puesto (salario bruto más cuota patronal). */
+    fun workerMonthlyCost(id: String): Long = employerCost(Departments.get(id).salary)
+
+    /** Sueldo bruto mensual más la cuota patronal a la Seguridad Social. */
+    fun employerCost(salary: Long): Long = salary + Money.pct(salary, SocialSecurity.EMPLOYER)
 
     fun maxTraining(): Int = min(Departments.MAX_TRAINING, tier().index + 1)
 
@@ -308,8 +322,7 @@ class GameEngine(val state: GameState) {
 
     /** Coste mensual estimado de la plantilla (salario bruto más cuota patronal). */
     fun monthlyPayrollCost(): Long {
-        var gross = 0L
-        for (def in Departments.all) gross += def.salary * dept(def.id).workers
+        val gross = state.depts.values.sumOf { d -> d.staff.sumOf { it.salary } }
         return gross + Money.pct(gross, SocialSecurity.EMPLOYER)
     }
 
@@ -378,21 +391,132 @@ class GameEngine(val state: GameState) {
         return true
     }
 
-    /** Contrata a un trabajador. Si ya hay alguien, compra el ordenador del nuevo puesto. */
+    /** Contrata al candidato que más rinde, con contrato indefinido (lo usa el jugador automático). */
     fun hire(id: String): Boolean {
+        val best = candidates(id).withIndex().maxByOrNull { it.value.trait.productivity } ?: return false
+        return hire(id, best.index, temporary = false)
+    }
+
+    /**
+     * Contrata al candidato [index] del departamento. El contrato temporal por circunstancias de la
+     * producción dura seis meses (art. 15.2 ET); el indefinido, hasta que alguien decida terminarlo.
+     */
+    fun hire(id: String, index: Int, temporary: Boolean): Boolean {
         if (!canHire(id)) return false
+        val c = candidates(id).getOrNull(index) ?: return false
         val def = Departments.get(id)
         val d = dept(id)
-        if (d.workers > 0) buyComputers(d, def, 1, EquipmentTiers.get(d.equipmentTier))
-        d.workers++
+        if (d.workers >= max(1, d.computers)) buyComputers(d, def, 1, EquipmentTiers.get(d.equipmentTier))
+        val w = Worker(
+            id = state.nextWorkerId++,
+            firstName = c.firstName,
+            lastName = c.lastName,
+            female = c.female,
+            skin = c.skin,
+            hair = c.hair,
+            trait = c.trait,
+            salary = c.salary,
+            hireDay = state.day,
+            contractEnd = if (temporary) state.day + Staff.TEMPORARY_DAYS else null,
+            studies = c.studies,
+        )
+        w.vacationGranted = Staff.proratedVacation(state.day)
+        w.vacationLeft = w.vacationGranted
+        d.staff.add(w)
+        d.hires++
+        val title = Staff.title(id, c.female)
+        val contract = if (temporary) L("contrato temporal de 6 meses", "6-month temporary contract") else L("contrato indefinido", "permanent contract")
         event(
             L(
-                "Contratado: ${def.workerTitle.es} en ${def.name.es} (${fmt(def.salary, Lang.ES)} brutos al mes).",
-                "Hired: ${def.workerTitle.en} in ${def.name.en} (${fmt(def.salary, Lang.EN)} gross per month).",
+                "Contratad${if (c.female) "a" else "o"}: ${w.name}, ${title.es} en ${def.name.es} (${c.trait.emoji} ${c.trait.label.es}, ${contract.es}, ${fmt(c.salary, Lang.ES)} brutos al mes).",
+                "Hired: ${w.name}, ${title.en} in ${def.name.en} (${c.trait.emoji} ${c.trait.label.en}, ${contract.en}, ${fmt(c.salary, Lang.EN)} gross per month).",
             ),
             EventKind.INFO,
         )
         return true
+    }
+
+    /** Puede enviarse de vacaciones a alguien que no las tenga ya programadas y al que le queden días. */
+    fun canSendOnVacation(id: String, workerId: Int): Boolean {
+        val w = dept(id).worker(workerId) ?: return false
+        return w.vacationLeft > 0 && !w.vacationScheduled(state.day)
+    }
+
+    /** Envía al trabajador de vacaciones desde hoy: un bloque de 15 días naturales (o los que le queden). */
+    fun sendOnVacation(id: String, workerId: Int): Boolean {
+        if (!canSendOnVacation(id, workerId)) return false
+        val w = dept(id).worker(workerId) ?: return false
+        val days = min(Staff.VACATION_BLOCK, w.vacationLeft)
+        scheduleVacation(w, state.day, days)
+        event(
+            L("${w.name} se va de vacaciones $days días (vuelve el ${Fmt.dateShort(GameDate(w.vacationUntil), Lang.ES)}).", "${w.name} goes on holiday for $days days (back on ${Fmt.dateShort(GameDate(w.vacationUntil), Lang.EN)})."),
+            EventKind.INFO,
+        )
+        return true
+    }
+
+    private fun scheduleVacation(w: Worker, from: Long, days: Int) {
+        w.vacationFrom = from
+        w.vacationUntil = from + days
+        w.vacationLeft -= days
+    }
+
+    /**
+     * El despido objetivo exige una causa; en el juego, la económica: pérdidas en el último ejercicio
+     * cerrado o en lo que va de año (art. 51.1 ET, al que remite el art. 52.c).
+     */
+    fun canDismissObjective(): Boolean =
+        (state.lastYear?.netResult ?: 0L) < 0 || Reports.pyg(ledger).netResult < 0
+
+    fun dismissalQuote(id: String, workerId: Int, kind: DismissalKind): DismissalQuote? {
+        val w = dept(id).worker(workerId) ?: return null
+        return Staff.quote(w, kind, state.day)
+    }
+
+    fun canDismiss(id: String, workerId: Int, kind: DismissalKind): Boolean {
+        val q = dismissalQuote(id, workerId, kind) ?: return false
+        if (kind == DismissalKind.OBJECTIVE && !canDismissObjective()) return false
+        if (kind == DismissalKind.TEMPORARY_END) return false
+        return cash() >= q.severance
+    }
+
+    /**
+     * Despide al trabajador. La indemnización se paga ya (641, exenta de IRPF y sin cotizar en la
+     * cuantía legal); las vacaciones no disfrutadas y el preaviso son salario y van con la nómina del mes.
+     */
+    fun dismiss(id: String, workerId: Int, kind: DismissalKind): Boolean {
+        if (!canDismiss(id, workerId, kind)) return false
+        val w = dept(id).worker(workerId) ?: return false
+        terminate(id, w, kind)
+        return true
+    }
+
+    private fun terminate(id: String, w: Worker, kind: DismissalKind) {
+        val q = Staff.quote(w, kind, state.day)
+        val def = Departments.get(id)
+        val reason = when (kind) {
+            DismissalKind.OBJECTIVE -> L("despido objetivo", "objective dismissal")
+            DismissalKind.UNFAIR -> L("despido improcedente", "unfair dismissal")
+            DismissalKind.TEMPORARY_END -> L("fin de contrato temporal", "end of temporary contract")
+        }
+        if (q.severance > 0) {
+            ensureCash(q.severance)
+            post(
+                L("Indemnización por ${reason.es} · ${w.name} (${kind.daysPerYear} días por año)", "Severance for ${reason.en} · ${w.name} (${kind.daysPerYear} days per year)"),
+                EntryBuilder().debit("641", q.severance).credit("572", q.severance),
+            )
+        }
+        state.settlementGross += q.settlementGross
+        dept(id).staff.remove(w)
+        event(
+            L(
+                "${w.name} deja ${def.name.es} (${reason.es}): indemnización de ${fmt(q.severance, Lang.ES)}" +
+                    (if (q.settlementGross > 0) " y ${fmt(q.settlementGross, Lang.ES)} brutos de finiquito con la nómina." else "."),
+                "${w.name} leaves ${def.name.en} (${reason.en}): ${fmt(q.severance, Lang.EN)} severance" +
+                    (if (q.settlementGross > 0) " and ${fmt(q.settlementGross, Lang.EN)} gross final settlement with the payroll." else "."),
+            ),
+            if (kind == DismissalKind.TEMPORARY_END) EventKind.INFO else EventKind.WARNING,
+        )
     }
 
     /** Curso de formación para todo el departamento: otros gastos sociales (649), exento de IVA. */
@@ -427,6 +551,7 @@ class GameEngine(val state: GameState) {
             d.equipmentGross = 0
             d.equipmentDepreciation = 0
         }
+        d.computers = 0
         val next = EquipmentTiers.get(d.equipmentTier + 1)
         buyComputers(d, def, d.desks, next)
         d.equipmentTier = next.index
@@ -602,6 +727,8 @@ class GameEngine(val state: GameState) {
         val ns = ng.state
         ns.experience = pv.experienceAfter
         ns.prestigeCount = state.prestigeCount + 1
+        // Lo aprendido en el modo práctica es del jugador, no de la sociedad: los diplomas se conservan.
+        ns.practiceBest.putAll(state.practiceBest)
         ns.ownerWealth = Money.add(state.ownerWealth, pv.saleValue)
         ns.boostUntil = max(0.0, state.boostUntil - state.playSeconds)
         ng.event(
@@ -627,8 +754,8 @@ class GameEngine(val state: GameState) {
         val profit = p.result
         val capital = ledger.natural("100")
         val legal = ledger.natural("112")
-        val legalNeeded = max(0L, Money.pct(capital, 2000) - legal) // art. 274 LSC: hasta el 20 % del capital
-        val legalReserve = min(Money.pct(profit, 1000), legalNeeded) // 10 % del beneficio
+        val legalNeeded = max(0L, Money.pct(capital, 2000) - legal) // art. 274 LSC: hasta el 20% del capital
+        val legalReserve = min(Money.pct(profit, 1000), legalNeeded) // 10% del beneficio
         val priorLosses = max(0L, ledger.natural("121"))
         val lossOffset = min(priorLosses, profit - legalReserve)
         val distributable = profit - legalReserve - lossOffset
@@ -744,7 +871,7 @@ class GameEngine(val state: GameState) {
 
     private fun endOfDay() {
         val d = date()
-        for (ds in state.depts.values) ds.workerDaysThisMonth += ds.workers
+        for (ds in state.depts.values) ds.payrollAccrued += ds.staff.sumOf { it.salary }
 
         postDailyFees()
         processFlows()
@@ -783,10 +910,48 @@ class GameEngine(val state: GameState) {
             pruneHistory()
         }
         state.day++
+        processStaff()
         announceSeasons()
     }
 
     /** Avisa del principio y del final de las temporadas de los departamentos abiertos. */
+    /**
+     * Plantilla al empezar el día: vacaciones del año nuevo y de agosto y diciembre, juniors que
+     * cumplen un año y contratos temporales que terminan.
+     */
+    private fun processStaff() {
+        val today = date()
+        for (def in Departments.all) {
+            val d = dept(def.id)
+            for (w in d.staff.toList()) {
+                val end = w.contractEnd
+                if (end != null && state.day > end) {
+                    terminate(def.id, w, DismissalKind.TEMPORARY_END)
+                    continue
+                }
+                if (today.month == 1 && today.day == 1) {
+                    w.vacationGranted = Staff.VACATION_DAYS
+                    w.vacationLeft = Staff.VACATION_DAYS
+                }
+                // Si no las ha programado el jugador: 15 días en agosto (escalonados) y el resto en diciembre.
+                if (today.month == 8 && today.day == 1 && w.vacationLeft >= Staff.VACATION_BLOCK && !w.vacationScheduled(state.day)) {
+                    scheduleVacation(w, state.day + if (w.id % 2 == 0) 0 else 15, Staff.VACATION_BLOCK)
+                }
+                if (today.month == 12 && today.day == 1 && w.vacationLeft > 0) {
+                    scheduleVacation(w, max(state.day, w.vacationUntil), w.vacationLeft)
+                }
+                if (w.trait == Trait.JUNIOR && w.serviceDays(state.day) >= Staff.JUNIOR_DAYS) {
+                    w.trait = Trait.STEADY
+                    w.salary = max(w.salary, def.salary)
+                    event(
+                        L("${w.name} cumple un año y deja de ser junior: rinde como el resto y cobra ${fmt(w.salary, Lang.ES)} al mes.", "${w.name} has been here a year and is no longer a junior: full output and ${fmt(w.salary, Lang.EN)} a month."),
+                        EventKind.GOOD,
+                    )
+                }
+            }
+        }
+    }
+
     private fun announceSeasons() {
         val today = date()
         val yesterday = today.plusDays(-1)
@@ -853,7 +1018,7 @@ class GameEngine(val state: GameState) {
                 val def = candidates[nextInt(candidates.size)]
                 state.incidents.add(Incident(state.nextIncidentId++, IncidentKind.FLU, def.id, day, day + 5, 0, 0))
                 event(
-                    L("🤧 Gripe en ${def.name.es}: hay bajas y el departamento factura un 25 % menos durante 5 días.", "🤧 Flu in ${def.name.en}: some staff are off sick and it bills 25% less for 5 days."),
+                    L("🤧 Gripe en ${def.name.es}: hay bajas y el departamento factura un 25% menos durante 5 días.", "🤧 Flu in ${def.name.en}: some staff are off sick and it bills 25% less for 5 days."),
                     EventKind.WARNING,
                 )
             }
@@ -974,7 +1139,7 @@ class GameEngine(val state: GameState) {
     }
 
     private fun processCases() {
-        for (pc in state.cases.filter { it.vip && state.day - it.arrivalDay >= VIP_DAYS }) {
+        for (pc in state.cases.filter { it.vip && state.day - it.arrivalDay >= vipDays(it.info.dept) }) {
             state.cases.remove(pc)
             state.vipLost++
             val loss = min(REP_VIP_LOST, state.reputation)
@@ -986,16 +1151,51 @@ class GameEngine(val state: GameState) {
         }
         for (pc in state.cases.filter { !it.vip && state.day - it.arrivalDay >= CASE_AUTO_DAYS }) {
             state.cases.remove(pc)
-            val fee = pc.fee / 2
+            val careful = hasTrait(pc.info.dept, Trait.METICULOUS)
+            val fee = if (careful) pc.fee * 3 / 4 else pc.fee / 2
             invoiceCase(pc.info, fee)
             state.casesAuto++
-            gainReputation(REP_AUTO)
+            gainReputation(REP_AUTO + if (careful) 1 else 0)
         }
         if (state.day >= state.nextCaseDay) {
             if (state.cases.count { !it.vip } < MAX_CASES) pickCaseTemplate()?.let { addCase(it) }
             state.nextCaseDay = state.day + CASE_INTERVAL_DAYS
         }
     }
+
+    // ───────────────────────────── Modo práctica ─────────────────────────────
+
+    fun practiceBest(topicId: String): Int = state.practiceBest[topicId] ?: 0
+
+    fun practicePassed(topicId: String): Boolean = practiceBest(topicId) >= Practice.PASS
+
+    fun diplomas(): Int = Practice.topics.count { practicePassed(it.id) }
+
+    /** +5% por cada tema aprobado de los módulos que tocan al departamento. */
+    fun practiceMultiplier(deptId: String): Double =
+        1.0 + Practice.BONUS * Practice.topics.count { deptId in it.module.depts && practicePassed(it.id) }
+
+    /** Guarda la nota de una sesión. Devuelve true si es la primera vez que se aprueba el tema (diploma). */
+    fun recordPractice(topicId: String, score: Int): Boolean {
+        val t = Practice.topic(topicId) ?: return false
+        val first = !practicePassed(topicId) && score >= Practice.PASS
+        if (score > practiceBest(topicId)) state.practiceBest[topicId] = score
+        if (first) {
+            val es = t.module.depts.joinToString(" y ") { Departments.get(it).name.es }
+            val en = t.module.depts.joinToString(" and ") { Departments.get(it).name.en }
+            event(
+                L("🎓 Diploma de «${t.label.es}» (${t.module.label.es}): $es ${if (t.module.depts.size > 1) "facturan" else "factura"} un 5% más.",
+                    "🎓 Certificate in «${t.label.en}» (${t.module.label.en}): $en ${if (t.module.depts.size > 1) "bill" else "bills"} 5% more."),
+                EventKind.MILESTONE,
+            )
+        }
+        return first
+    }
+
+    fun hasTrait(deptId: String, trait: Trait): Boolean = dept(deptId).staff.any { it.trait == trait }
+
+    /** Días que espera un cliente VIP del departamento (más si hay alguien con don de gentes). */
+    fun vipDays(deptId: String): Long = VIP_DAYS + if (hasTrait(deptId, Trait.PEOPLE)) 2 else 0
 
     /** Elige una consulta nueva: de asiento con probabilidad [ENTRY_CHANCE], si hay alguna disponible. */
     private fun pickCaseTemplate(): ClientCase? {
@@ -1088,11 +1288,11 @@ class GameEngine(val state: GameState) {
     private fun postPayroll() {
         val d = date()
         val daysInMonth = d.lengthOfMonth
-        var gross = 0L
-        for (def in Departments.all) {
-            val ds = dept(def.id)
-            if (ds.workerDaysThisMonth > 0) gross += def.salary * ds.workerDaysThisMonth / daysInMonth
-            ds.workerDaysThisMonth = 0
+        var gross = state.settlementGross
+        state.settlementGross = 0
+        for (ds in state.depts.values) {
+            gross += ds.payrollAccrued / daysInMonth
+            ds.payrollAccrued = 0
         }
         if (gross <= 0) return
 
@@ -1116,7 +1316,7 @@ class GameEngine(val state: GameState) {
         )
     }
 
-    /** Alquiler del local: IVA del 21 % y, si el arrendador es persona física, retención del 19 % (modelo 115). */
+    /** Alquiler del local: IVA del 21% y, si el arrendador es persona física, retención del 19% (modelo 115). */
     private fun postRent() {
         val o = office()
         val vat = Money.pct(o.rent, Vat.GENERAL)
@@ -1316,6 +1516,7 @@ class GameEngine(val state: GameState) {
             EntryBuilder().debit("217", cost).debit("472", Money.pct(cost, Vat.GENERAL)).credit("572", withVat(cost)),
         )
         d.equipmentGross += cost
+        d.computers += count
     }
 
     private fun withVat(base: Long): Long = base + Money.pct(base, Vat.GENERAL)

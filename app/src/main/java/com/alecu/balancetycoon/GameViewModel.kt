@@ -10,9 +10,12 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.alecu.balancetycoon.core.game.AutoPlayer
 import com.alecu.balancetycoon.core.game.CaseResult
+import com.alecu.balancetycoon.core.game.DismissalKind
 import com.alecu.balancetycoon.core.game.EventKind
 import com.alecu.balancetycoon.core.game.GameEngine
 import com.alecu.balancetycoon.core.game.OfflineReport
+import com.alecu.balancetycoon.core.game.Practice
+import com.alecu.balancetycoon.core.game.PracticeQuestion
 import com.alecu.balancetycoon.core.save.SaveCodec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -278,6 +281,66 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun buy(id: String) = act(Sfx.BUY) { it.buyLevels(id, buyCount(id)) }
 
     fun hire(id: String) = act(Sfx.HIRE) { it.hire(id) }
+
+    fun hire(id: String, candidate: Int, temporary: Boolean) = act(Sfx.HIRE) { it.hire(id, candidate, temporary) }
+
+    fun sendOnVacation(id: String, workerId: Int) = act(Sfx.CHIME) { it.sendOnVacation(id, workerId) }
+
+    fun dismiss(id: String, workerId: Int, kind: DismissalKind) = act(Sfx.ALERT) { it.dismiss(id, workerId, kind) }
+
+    // ───────────── Modo práctica ─────────────
+
+    /** Sesión de práctica en curso: preguntas, respuesta elegida en la actual y aciertos. */
+    class PracticeRun(val topicId: String, val questions: List<PracticeQuestion>) {
+        var index: Int by mutableIntStateOf(0)
+        var chosen: Int? by mutableStateOf(null)
+        var score: Int by mutableIntStateOf(0)
+        var finished: Boolean by mutableStateOf(false)
+        var diploma: Boolean by mutableStateOf(false)
+        val current: PracticeQuestion get() = questions[index]
+    }
+
+    var practice: PracticeRun? by mutableStateOf(null)
+        private set
+
+    /** Departamento cuyos currículos se están mirando (null = ninguno). */
+    var candidatesFor: String? by mutableStateOf(null)
+
+    fun startPractice(topicId: String) {
+        audio.play(Sfx.TAP)
+        practice = PracticeRun(topicId, Practice.session(topicId, kotlin.random.Random(System.nanoTime())))
+    }
+
+    fun answerPractice(option: Int) {
+        val run = practice ?: return
+        if (run.chosen != null || run.finished) return
+        run.chosen = option
+        val ok = option == run.current.correct
+        if (ok) run.score++
+        audio.play(if (ok) Sfx.CORRECT else Sfx.WRONG)
+    }
+
+    fun nextPractice() {
+        val run = practice ?: return
+        if (run.chosen == null) return
+        if (run.index + 1 < run.questions.size) {
+            run.index++
+            run.chosen = null
+            audio.play(Sfx.TAP)
+            return
+        }
+        run.finished = true
+        val e = engine ?: return
+        run.diploma = e.recordPractice(run.topicId, run.score)
+        if (run.diploma) reactToEvents(Sfx.LEVEL_UP) else audio.play(if (run.score >= Practice.PASS) Sfx.CHIME else Sfx.WRONG)
+        save()
+        bump()
+    }
+
+    fun closePractice() {
+        practice = null
+        audio.play(Sfx.TAP)
+    }
 
     fun train(id: String) = act(Sfx.BUY) { it.train(id) }
 

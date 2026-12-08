@@ -290,7 +290,8 @@ class GameEngineTest {
         assertTrue(e.hire("fiscal"))
         assertEquals(Money.euros(1_000L), led.natural("217"))
         assertFalse("En el bajo solo caben dos puestos por planta", e.hire("fiscal"))
-        assertEquals(2.0 * Departments.trainingMultiplier(0), e.deptMultiplier("fiscal"), 1e-9)
+        val power = e.dept("fiscal").staff.sumOf { it.trait.productivity }
+        assertEquals("Rinde la suma de los perfiles contratados", power * Departments.trainingMultiplier(0), e.deptMultiplier("fiscal"), 1e-9)
 
         val training = e.trainingCost("fiscal")
         assertEquals(Money.euros(500L), training) // 250 € por puesto
@@ -343,11 +344,12 @@ class GameEngineTest {
         assertTrue(e.hire("fiscal"))
         e.advance(GameEngine.DAY_SECONDS * 31) // enero completo
         val led = e.state.ledger
-        assertEquals(Departments.get("fiscal").salary, led.natural("640"))
-        assertEquals(Money.pct(Departments.get("fiscal").salary, 3215), led.natural("642"))
+        val salary = e.dept("fiscal").staff.single().salary
+        assertEquals(salary, led.natural("640"))
+        assertEquals(Money.pct(salary, 3215), led.natural("642"))
         assertEquals(Offices.get(0).rent, led.natural("621"))
         // Retenciones: IRPF de la nómina (12 %) y 19 % del alquiler (arrendador persona física).
-        assertEquals(Money.pct(Departments.get("fiscal").salary, 1200), e.state.wh111)
+        assertEquals(Money.pct(salary, 1200), e.state.wh111)
         assertEquals(Money.pct(Offices.get(0).rent, 1900), e.state.wh115)
         assertTrue(led.natural("628") > 0)
         assertBooksBalance(e, "enero")

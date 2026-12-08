@@ -28,7 +28,7 @@
     <string name="staff_title">Plantilla de la gestoría</string>
     <string name="staff_payroll">Coste mensual (salarios + Seguridad Social)</string>
     <string name="staff_summary">%1$d trabajadores · hasta %2$d puestos por planta en este local</string>
-    <string name="staff_note">Cada trabajador tramita expedientes sin parar: el primero automatiza el departamento y los siguientes multiplican su facturación. Las nóminas se contabilizan a final de mes (640, 642, 476, 4751 y 465).</string>
+    <string name="staff_note">Cada trabajador tramita expedientes sin parar: el primero automatiza el departamento y los siguientes multiplican su facturación según su perfil y su antigüedad. Las nóminas se contabilizan a final de mes (640, 642, 476, 4751 y 465). Toca a una persona para ver su ficha, enviarla de vacaciones o despedirla.</string>
     <string name="salary_month">%1$s brutos al mes</string>
     <string name="workers_count">%1$d de %2$d puestos ocupados</string>
     <string name="hire_btn">Contratar</string>
@@ -160,7 +160,7 @@
     <string name="confirm">Confirmar</string>
     <string name="close">Cerrar</string>
     <string name="about_title">Acerca de</string>
-    <string name="about_body">Versión 0.3 de Raúl Marian Alecu. La contabilidad sigue el PGC PYMES y la normativa fiscal de 2026 de forma simplificada; los clientes son ficticios. No constituye asesoramiento fiscal ni contable. Música y efectos de sonido generados por código. Fuente Pixelify Sans (SIL Open Font License 1.1).</string>
+    <string name="about_body">Versión 0.4 de Raúl Marian Alecu. La contabilidad sigue el PGC PYMES y la normativa fiscal y laboral de 2026 de forma simplificada; los clientes y los trabajadores son ficticios. No constituye asesoramiento fiscal, contable ni laboral. Música y efectos de sonido generados por código. Fuente Balance Pixel, hecha a partir de Pixelify Sans y VT323 (SIL Open Font License 1.1).</string>
     <!-- 0.3: temporadas e imprevistos -->
     <string name="default_company_numbered">Mi Gestoría %1$s, S.L.</string>
     <string name="season_dates">Temporada del %1$s al %2$s.</string>
@@ -209,4 +209,73 @@
     <string name="settings_music">Música</string>
     <string name="settings_sound">Efectos de sonido</string>
     <string name="settings_vibration">Vibración</string>
+    <!-- 0.4: plantilla con personalidad -->
+    <string name="staff_ref_salary">Sueldo de referencia del puesto: %1$s al mes</string>
+    <string name="staff_vacation_rule">🏖️ Cada trabajador tiene 30 días naturales de vacaciones al año (art. 38 ET). Si no las programas tú, se van 15 días en agosto y el resto en diciembre.</string>
+    <string name="staff_empty">Sin plantilla: el jefe tramita los expedientes cuando tocas la planta.</string>
+    <string name="staff_hire_choose">Ver candidatos</string>
+    <string name="candidates_title">Candidatos · %1$s</string>
+    <string name="candidates_note" formatted="false">Los currículos se renuevan cada mes y después de cada contratación. El rendimiento sube además un 4% por cada año en la gestoría (hasta un 20%).</string>
+    <string name="contract_permanent">Indefinido</string>
+    <string name="contract_temporary">Temporal (6 meses)</string>
+    <string name="contract_temporary_short">Temporal</string>
+    <string name="contract_permanent_hint">Sin fecha de fin. Si más adelante quieres prescindir de esta persona, tendrás que despedirla e indemnizarla.</string>
+    <string name="contract_temporary_hint">Contrato por circunstancias de la producción (art. 15.2 ET): termina solo a los 6 meses con una indemnización de 12 días de salario por año trabajado. Para temporadas que se repiten cada año, la ley prevé el fijo discontinuo.</string>
+    <string name="candidate_pc">Hay que comprar el ordenador del nuevo puesto: %1$s</string>
+    <string name="candidate_new_graduate">Recién titulado/a</string>
+    <string name="candidate_experience">%1$d años de experiencia</string>
+    <string name="candidate_salary">%1$s brutos al mes · coste para la empresa: %2$s</string>
+    <string name="candidate_output">Rinde ×%1$s</string>
+    <string name="hire_this">Contratar</string>
+    <string name="worker_row_detail">%1$s en la gestoría · 🏖️ %2$d días pendientes</string>
+    <string name="worker_on_vacation">🏖️ De vacaciones: vuelve el %1$s</string>
+    <string name="worker_vacation_planned">🏖️ Vacaciones del %1$s al %2$s</string>
+    <string name="worker_hired_on">Fecha de alta</string>
+    <string name="worker_seniority">Antigüedad</string>
+    <string name="worker_contract">Contrato</string>
+    <string name="worker_contract_temporary">Temporal hasta el %1$s</string>
+    <string name="worker_salary">Sueldo bruto al mes</string>
+    <string name="worker_cost">coste %1$s</string>
+    <string name="worker_output">Rendimiento</string>
+    <string name="worker_seniority_bonus">Plus de antigüedad: +%1$d%% de rendimiento (4%% por año, hasta un 20%%).</string>
+    <string name="worker_vacation">Vacaciones de este año</string>
+    <string name="worker_vacation_days">%1$d de %2$d días pendientes</string>
+    <string name="worker_vacation_hint">Mejor fuera de la temporada alta del departamento: quien está de vacaciones cobra su sueldo, pero no tramita expedientes.</string>
+    <string name="worker_vacation_btn">Enviar de vacaciones (%1$d días)</string>
+    <string name="worker_dismiss_btn">Despedir…</string>
+    <string name="dismiss_title">Despedir a %1$s</string>
+    <string name="dismiss_service">Antigüedad: %1$s · salario diario: %2$s (sueldo anual entre 365)</string>
+    <string name="dismiss_objective">Despido objetivo (causas económicas)</string>
+    <string name="dismiss_objective_rule">20 días de salario por año trabajado, con un tope de 12 mensualidades, y 15 días de preaviso (arts. 52 y 53 ET).</string>
+    <string name="dismiss_objective_locked">Solo si la gestoría tiene pérdidas: sin una causa real, el juzgado lo declararía improcedente.</string>
+    <string name="dismiss_unfair">Despido improcedente</string>
+    <string name="dismiss_unfair_rule">33 días de salario por año trabajado, con un tope de 24 mensualidades (art. 56 ET).</string>
+    <string name="dismiss_severance">Indemnización (641)</string>
+    <string name="dismiss_capped">Llega al tope legal.</string>
+    <string name="dismiss_settlement">Vacaciones no disfrutadas (%1$d días)</string>
+    <string name="dismiss_notice">Preaviso no concedido (15 días)</string>
+    <string name="dismiss_confirm">Despedir</string>
+    <string name="dismiss_note">La indemnización se paga hoy y, en la cuantía legal, está exenta de IRPF y no cotiza. El finiquito (vacaciones no disfrutadas y preaviso) es salario y se paga con la nómina del mes.</string>
+
+    <!-- 0.4: modo práctica -->
+    <string name="tab_practice">Práctica</string>
+    <string name="practice_title">Modo práctica</string>
+    <string name="practice_intro">Repasa los módulos del ciclo con preguntas tipo test y ejercicios con cifras nuevas cada vez, resueltos con el esquema datos → fórmula → solución. Si aciertas %1$d de %2$d en un tema por primera vez, ganas su diploma: los departamentos del módulo facturan un 5%% más para siempre, también después de traspasar la gestoría.</string>
+    <string name="practice_diplomas">Diplomas: %1$d de %2$d</string>
+    <string name="practice_module_bonus">Mejora %1$s · ahora +%2$d%%</string>
+    <string name="practice_not_done">Sin hacer</string>
+    <string name="practice_best">Mejor nota: %1$d/%2$d</string>
+    <string name="practice_start">Empezar</string>
+    <string name="practice_retry">Repetir</string>
+    <string name="practice_exit">Salir</string>
+    <string name="practice_progress">Pregunta %1$d de %2$d · %3$d aciertos</string>
+    <string name="practice_score">%1$d de %2$d</string>
+    <string name="practice_passed">¡Aprobado! Necesitabas %1$d aciertos.</string>
+    <string name="practice_failed">Te faltan aciertos: necesitas %1$d. Repasa las explicaciones y vuelve a intentarlo; los ejercicios cambian cada vez.</string>
+    <string name="practice_diploma">Nuevo diploma: +5%% de facturación en %1$s.</string>
+    <string name="practice_next">Siguiente</string>
+    <string name="practice_finish">Ver la nota</string>
+    <string name="practice_back">Volver a los temas</string>
+    <string name="practice_ok">¡Correcto!</string>
+    <string name="practice_wrong">No es correcto</string>
 </resources>

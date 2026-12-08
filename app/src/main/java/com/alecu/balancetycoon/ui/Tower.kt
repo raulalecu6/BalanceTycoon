@@ -532,19 +532,26 @@ private fun DrawScope.drawFloor(
     val slotsLeft = LEFT_UNITS
     val slotW = (w - slotsLeft - 1f) / desks
     val tier = d.equipmentTier
+    val today = engine.state.day
     for (k in 0 until desks) {
         val cx = slotsLeft + slotW * k + slotW / 2f - 1f
-        val occupied = k < d.workers
-        val hasPc = k < d.desks
+        val w = d.staff.getOrNull(k)
+        val away = w?.onVacation(today) == true
+        val occupied = w != null && !away
+        val hasPc = k < maxOf(d.desks, d.computers)
         drawDesk(ox, oy, u, cx, tier, hasPc, occupied && working, frame + k * 137L + index * 59L, broken)
         if (broken && k == 0) drawSmoke(ox, oy, u, cx + 4f, frame)
-        if (occupied && k >= d.workers - absent) {
-            drawChair(ox, oy, u, cx)
-        } else if (occupied) {
-            val seed = index * 7 + k
-            drawWorker(ox, oy, u, cx, Palette.deptShirt(id), SKINS[seed % SKINS.size], HAIRS[(seed * 3 + 1) % HAIRS.size], working, frame + seed * 91L)
-        } else {
-            drawChair(ox, oy, u, cx)
+        when {
+            w == null -> drawChair(ox, oy, u, cx)
+            away -> {
+                drawChair(ox, oy, u, cx)
+                drawBeachSign(ox, oy, u, cx)
+            }
+            k >= d.workers - absent -> drawChair(ox, oy, u, cx)
+            else -> drawWorker(
+                ox, oy, u, cx, Palette.deptShirt(id), SKINS[w.skin.mod(SKINS.size)], HAIRS[w.hair.mod(HAIRS.size)],
+                working, frame + w.id * 91L, longHair = w.female,
+            )
         }
         // Lámpara del techo.
         px(ox, oy, u, cx + 1.5f, 1f, 0.4f, 1.5f, Palette.Outline)
@@ -609,8 +616,17 @@ private fun DrawScope.drawChair(ox: Float, oy: Float, u: Float, cx: Float) {
     px(ox, oy, u, cx - 6.5f, 20.2f, 4f, 0.8f, Palette.Outline)
 }
 
+/** Cartel de «de vacaciones» sobre la mesa: una sombrilla de playa. */
+private fun DrawScope.drawBeachSign(ox: Float, oy: Float, u: Float, cx: Float) {
+    px(ox, oy, u, cx - 4.6f, 8.6f, 0.5f, 6f, Color(0xFF8D6E4A))
+    px(ox, oy, u, cx - 7.4f, 7.4f, 6f, 1.2f, Color(0xFFE5735F))
+    px(ox, oy, u, cx - 6.6f, 6.6f, 4.4f, 0.9f, Color(0xFFF4C542))
+    px(ox, oy, u, cx - 5.6f, 6f, 2.4f, 0.7f, Color(0xFFE5735F))
+}
+
 private fun DrawScope.drawWorker(
     ox: Float, oy: Float, u: Float, cx: Float, shirt: Color, skin: Color, hair: Color, typing: Boolean, t: Long,
+    longHair: Boolean = false,
 ) {
     drawChair(ox, oy, u, cx)
     val bob = if (typing && (t / 260) % 2 == 0L) 0.3f else 0f
@@ -623,7 +639,8 @@ private fun DrawScope.drawWorker(
     px(ox, oy, u, cx - 5.5f, 9.5f + bob, 4f, 0.8f, shade(shirt, 1.2f))
     px(ox, oy, u, cx - 5.2f, 5.8f + bob, 3.6f, 3.8f, skin)
     px(ox, oy, u, cx - 5.4f, 5.2f + bob, 3.9f, 1.4f, hair)
-    px(ox, oy, u, cx - 5.4f, 5.2f + bob, 1.2f, 3f, hair)
+    // Pelo largo: cae por la espalda hasta los hombros.
+    if (longHair) px(ox, oy, u, cx - 5.7f, 5.2f + bob, 1.5f, 5.8f, hair) else px(ox, oy, u, cx - 5.4f, 5.2f + bob, 1.2f, 3f, hair)
     px(ox, oy, u, cx - 2.6f, 7.2f + bob, 0.7f, 0.7f, Palette.Outline)
     // Brazo hacia el teclado: sube y baja al teclear.
     val arm = if (typing && (t / 140) % 2 == 0L) -0.5f else 0f

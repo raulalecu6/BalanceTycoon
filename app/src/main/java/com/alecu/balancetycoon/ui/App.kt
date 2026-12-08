@@ -117,6 +117,7 @@ fun BalanceTycoonApp(vm: GameViewModel) {
                         1 -> StaffScreen(vm, engine, lang, tick)
                         2 -> EquipmentScreen(vm, engine, lang, tick)
                         3 -> ClientsScreen(vm, engine, lang, tick)
+                        5 -> PracticeScreen(vm, engine, lang, tick)
                         else -> BooksScreen(vm, engine, lang, tick)
                     }
                     if (vm.catchingUp) CatchUpOverlay()
@@ -202,6 +203,7 @@ private fun BottomNav(vm: GameViewModel, engine: GameEngine) {
         "💻" to stringResource(R.string.tab_equipment),
         "📂" to stringResource(R.string.tab_clients),
         "📒" to stringResource(R.string.tab_accounts),
+        "🎓" to stringResource(R.string.tab_practice),
     )
     Row(
         Modifier
@@ -209,8 +211,8 @@ private fun BottomNav(vm: GameViewModel, engine: GameEngine) {
             .background(Palette.PanelDark)
             .border(2.dp, Palette.Stroke)
             .navigationBarsPadding()
-            .padding(horizontal = 6.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = 4.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         tabs.forEachIndexed { i, (emoji, label) ->
             val badge = when (i) {
@@ -223,10 +225,10 @@ private fun BottomNav(vm: GameViewModel, engine: GameEngine) {
                     onClick = { vm.selectTab(i) },
                     color = if (vm.tab == i) Palette.Gold else Palette.Mint,
                     modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(vertical = 4.dp, horizontal = 2.dp),
+                    contentPadding = PaddingValues(vertical = 4.dp, horizontal = 1.dp),
                 ) {
-                    Text(emoji, fontSize = 20.sp)
-                    PixelText(label, size = 10.sp, color = Palette.Stroke, align = TextAlign.Center)
+                    Text(emoji, fontSize = 19.sp)
+                    PixelText(label, size = 9.sp, color = Palette.Stroke, align = TextAlign.Center)
                 }
                 if (badge > 0) Badge(badge.toString(), Modifier.align(Alignment.TopEnd))
             }

@@ -18,6 +18,10 @@ import com.alecu.balancetycoon.core.game.PaidBy
 import com.alecu.balancetycoon.core.game.PendingCase
 import com.alecu.balancetycoon.core.game.PendingDistribution
 import com.alecu.balancetycoon.core.game.PendingFlow
+import com.alecu.balancetycoon.core.game.Practice
+import com.alecu.balancetycoon.core.game.Staff
+import com.alecu.balancetycoon.core.game.Trait
+import com.alecu.balancetycoon.core.game.Worker
 import com.alecu.balancetycoon.core.game.YearSummary
 import com.alecu.balancetycoon.core.i18n.L
 import com.alecu.balancetycoon.core.tax.CorporateTaxRegime
@@ -33,7 +37,7 @@ class IncompatibleSaveException(message: String) : Exception(message)
  * las partidas de la versión 2 se cargan con esos datos vacíos.
  */
 object SaveCodec {
-    const val FORMAT_VERSION = 3L
+    const val FORMAT_VERSION = 4L
 
     fun encode(s: GameState): String {
         val led = s.ledger
@@ -59,11 +63,12 @@ object SaveCodec {
         )
         m["depts"] = s.depts.values.map { d ->
             mapOf(
-                "id" to d.id, "level" to d.level.toLong(), "workers" to d.workers.toLong(), "training" to d.training.toLong(),
+                "id" to d.id, "level" to d.level.toLong(), "training" to d.training.toLong(),
+                "staff" to d.staff.map { encodeWorker(it) }, "computers" to d.computers.toLong(), "hires" to d.hires.toLong(),
                 "equip" to d.equipmentTier.toLong(), "running" to d.running, "progress" to d.progress,
                 "eqGross" to d.equipmentGross, "eqDep" to d.equipmentDepreciation,
                 "todayRev" to d.todayRevenue, "todayCycles" to d.todayCycles,
-                "workerDays" to d.workerDaysThisMonth, "lifetime" to d.lifetimeRevenue, "cycles" to d.completedCycles,
+                "payroll" to d.payrollAccrued, "lifetime" to d.lifetimeRevenue, "cycles" to d.completedCycles,
             )
         }
         m["flows"] = s.flows.map { listOf(it.dueDay, it.account, it.amount) }
@@ -102,6 +107,10 @@ object SaveCodec {
         m["nextIncidentDay"] = s.nextIncidentDay
         m["experience"] = s.experience.toLong()
         m["prestigeCount"] = s.prestigeCount.toLong()
+        m["nextWorkerId"] = s.nextWorkerId.toLong()
+        m["seedBase"] = s.seedBase
+        m["settlement"] = s.settlementGross
+        m["practice"] = s.practiceBest.mapValues { it.value.toLong() }
         m["boostUntil"] = s.boostUntil
         m["rng"] = s.rngState
         m["prevIncn"] = s.prevYearIncn
@@ -163,7 +172,16 @@ object SaveCodec {
             val dm = x as Map<String, Any?>
             val d = s.depts[dm["id"] as String] ?: continue
             d.level = dm.int("level")
-            d.workers = dm.int("workers")
+            val def = Departments.get(d.id)
+            val staff = dm["staff"] as List<Any?>?
+            if (staff != null) {
+                for (w in staff) d.staff.add(decodeWorker(w as Map<String, Any?>))
+            } else {
+                // Partida de la 0.3: solo había un número de trabajadores; se les pone nombre y perfil cumplidor.
+                repeat(dm.int("workers")) { d.staff.add(Staff.legacyWorker(s.nextWorkerId++, d.id, s.day, def.salary)) }
+            }
+            d.computers = dm.longOr("computers", if (d.level > 0) maxOf(1, d.workers).toLong() else 0L).toInt()
+            d.hires = dm.longOr("hires", 0L).toInt()
             d.training = dm.int("training")
             d.equipmentTier = dm.int("equip")
             d.running = dm["running"] as Boolean
@@ -172,7 +190,7 @@ object SaveCodec {
             d.equipmentDepreciation = dm.long("eqDep")
             d.todayRevenue = dm.long("todayRev")
             d.todayCycles = dm.long("todayCycles")
-            d.workerDaysThisMonth = dm.long("workerDays")
+            d.payrollAccrued = dm.longOr("payroll", dm.longOr("workerDays", 0L) * def.salary)
             d.lifetimeRevenue = dm.long("lifetime")
             d.completedCycles = dm.long("cycles")
         }
@@ -239,6 +257,10 @@ object SaveCodec {
         s.nextIncidentDay = m.longOr("nextIncidentDay", s.day + 25)
         s.experience = m.longOr("experience", 0L).toInt()
         s.prestigeCount = m.longOr("prestigeCount", 0L).toInt()
+        s.nextWorkerId = maxOf(s.nextWorkerId, m.longOr("nextWorkerId", 1L).toInt())
+        s.seedBase = m.longOr("seedBase", m.long("rng") * 31L + s.startYear)
+        s.settlementGross = m.longOr("settlement", 0L)
+        (m["practice"] as Map<String, Any?>?)?.forEach { (k, v) -> if (Practice.topic(k) != null) s.practiceBest[k] = (v as Number).toInt() }
         s.boostUntil = m.double("boostUntil")
         s.rngState = m.long("rng")
         s.prevYearIncn = m.long("prevIncn")
@@ -269,6 +291,35 @@ object SaveCodec {
         s.eventSeq = m.long("eventSeq")
         s.lastSavedMillis = m.long("savedAt")
         return s
+    }
+
+    private fun encodeWorker(w: Worker): Map<String, Any?> = mapOf(
+        "id" to w.id.toLong(), "first" to w.firstName, "last" to w.lastName, "f" to w.female,
+        "skin" to w.skin.toLong(), "hair" to w.hair.toLong(), "trait" to w.trait.id, "salary" to w.salary,
+        "hired" to w.hireDay, "end" to w.contractEnd, "stEs" to w.studies.es, "stEn" to w.studies.en,
+        "vac" to listOf(w.vacationGranted.toLong(), w.vacationLeft.toLong(), w.vacationFrom, w.vacationUntil),
+    )
+
+    private fun decodeWorker(m: Map<String, Any?>): Worker {
+        val w = Worker(
+            id = m.int("id"),
+            firstName = m["first"] as String,
+            lastName = m["last"] as String,
+            female = m["f"] as Boolean,
+            skin = m.int("skin"),
+            hair = m.int("hair"),
+            trait = Trait.byId(m["trait"] as String),
+            salary = m.long("salary"),
+            hireDay = m.long("hired"),
+            contractEnd = (m["end"] as Number?)?.toLong(),
+            studies = L(m["stEs"] as String, m["stEn"] as String),
+        )
+        val v = m["vac"] as List<Any?>
+        w.vacationGranted = (v[0] as Number).toInt()
+        w.vacationLeft = (v[1] as Number).toInt()
+        w.vacationFrom = (v[2] as Number).toLong()
+        w.vacationUntil = (v[3] as Number).toLong()
+        return w
     }
 
     private fun Map<String, Any?>.long(key: String): Long = (this[key] as Number).toLong()

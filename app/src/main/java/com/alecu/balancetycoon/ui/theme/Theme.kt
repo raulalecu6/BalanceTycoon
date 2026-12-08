@@ -65,8 +65,8 @@ object Amounts {
     val headerBackground: Color @Composable get() = Palette.PanelDark
 }
 
-/** Fuente pixelada (Pixelify Sans, licencia SIL OFL 1.1) para títulos y cifras. */
-val PixelFont = FontFamily(Font(R.font.pixelify_sans))
+/** Fuente pixelada «Balance Pixel»: Pixelify Sans con las cifras de VT323 (SIL OFL 1.1, tools/fuente_cifras.py). */
+val PixelFont = FontFamily(Font(R.font.balance_pixel))
 
 // Compatibilidad con las pantallas de libros.
 val Gold = Palette.Gold

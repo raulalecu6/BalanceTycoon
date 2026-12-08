@@ -34,6 +34,17 @@ adb shell am start -n $ACT --activity-single-top --ei tab 0
 adb shell input swipe 540 900 540 1500 300
 shot 07-oficina-desplazada 3
 
+# Plantilla: currículos de Laboral y modo práctica (resumen y una pregunta de cálculo).
+adb shell am start -n $ACT --activity-single-top --ei tab 1 --es candidates laboral
+shot 12-candidatos 4
+adb shell input swipe 540 1500 540 700 400
+shot 12b-candidatos-2 3
+adb shell input keyevent 4
+adb shell am start -n $ACT --activity-single-top --ei tab 5
+shot 13-practica 4
+adb shell am start -n $ACT --activity-single-top --ei tab 5 --es practice gf_cred
+shot 14-practica-pregunta 4
+
 # 3) Partida muy avanzada: 600 minutos (torre de Madrid).
 adb shell am force-stop $PKG
 adb shell am start -W -n $ACT --ef night 0 --ei demo_minutes 600

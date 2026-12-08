@@ -132,9 +132,11 @@ object Pgc {
         pyg("6300", "Impuesto corriente", "Current income tax", Nature.DEBIT, PygLine.INCOME_TAX),
         pyg("631", "Otros tributos", "Other taxes", Nature.DEBIT, PygLine.OTHER_OPEX),
         pyg("640", "Sueldos y salarios", "Wages and salaries", Nature.DEBIT, PygLine.PERSONNEL),
+        pyg("641", "Indemnizaciones", "Severance pay", Nature.DEBIT, PygLine.PERSONNEL),
         pyg("642", "Seguridad Social a cargo de la empresa", "Employer social security", Nature.DEBIT, PygLine.PERSONNEL),
         pyg("649", "Otros gastos sociales", "Other employee benefits", Nature.DEBIT, PygLine.PERSONNEL),
         pyg("662", "Intereses de deudas", "Interest on debts", Nature.DEBIT, PygLine.FINANCIAL_EXPENSE),
+        pyg("666", "Pérdidas en participaciones y valores representativos de deuda", "Losses on investments", Nature.DEBIT, PygLine.FINANCIAL_EXPENSE),
         pyg("669", "Otros gastos financieros", "Other finance costs", Nature.DEBIT, PygLine.FINANCIAL_EXPENSE),
         pyg("671", "Pérdidas procedentes del inmovilizado material", "Losses on disposal of property, plant and equipment", Nature.DEBIT, PygLine.DISPOSALS),
         pyg("678", "Gastos excepcionales", "Exceptional expenses", Nature.DEBIT, PygLine.OTHER_RESULTS),
@@ -145,6 +147,7 @@ object Pgc {
         pyg("701", "Ventas de productos terminados", "Sales of finished goods", Nature.CREDIT, PygLine.REVENUE),
         pyg("705", "Prestaciones de servicios", "Services rendered", Nature.CREDIT, PygLine.REVENUE),
         pyg("760", "Ingresos de participaciones en instrumentos de patrimonio", "Income from equity investments", Nature.CREDIT, PygLine.FINANCIAL_INCOME),
+        pyg("766", "Beneficios en participaciones y valores representativos de deuda", "Gains on investments", Nature.CREDIT, PygLine.FINANCIAL_INCOME),
         pyg("769", "Otros ingresos financieros", "Other finance income", Nature.CREDIT, PygLine.FINANCIAL_INCOME),
     )
 
