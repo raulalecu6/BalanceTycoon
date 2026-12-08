@@ -57,13 +57,14 @@ private val VipCard = Color(0xFF2E2547)
 /** Clientes: reputación, tipo de cliente y consultas pendientes (de opción múltiple y de asiento). */
 @Composable
 fun ClientsScreen(vm: GameViewModel, engine: GameEngine, lang: Lang, tick: Long) {
-    val s = engine.state
+    // Cada tarjeta lee el motor por su cuenta (engine.state): así se redibuja sola con el reloj.
     val haptic = rememberHaptic()
     LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(key = "reputation") {
             val tier = engine.tier()
             val next = engine.nextTier()
             SectionCard {
+                val s = engine.state
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(tier.emoji, fontSize = 30.sp)
                     Spacer(Modifier.width(10.dp))
@@ -91,6 +92,7 @@ fun ClientsScreen(vm: GameViewModel, engine: GameEngine, lang: Lang, tick: Long)
         }
         item(key = "streak") {
             SectionCard {
+                val s = engine.state
                 val bonus = minOf(s.streak, GameEngine.STREAK_CAP) * 2
                 PixelText("🎯 " + stringResource(R.string.streak, s.streak, bonus), size = 16.sp)
                 Hint(stringResource(R.string.cases_stats, s.casesCorrect, s.casesCorrect + s.casesWrong, s.casesAuto, s.bestStreak))
@@ -99,7 +101,7 @@ fun ClientsScreen(vm: GameViewModel, engine: GameEngine, lang: Lang, tick: Long)
         vm.lastCase?.let { r ->
             item(key = "feedback") { CaseFeedbackCard(r, lang) { vm.lastCase = null } }
         }
-        if (s.cases.isEmpty()) {
+        if (engine.state.cases.isEmpty()) {
             item(key = "empty") {
                 Text(
                     stringResource(R.string.cases_empty),
@@ -110,7 +112,7 @@ fun ClientsScreen(vm: GameViewModel, engine: GameEngine, lang: Lang, tick: Long)
             }
         }
         // Los VIP, primero: se van si no se les atiende.
-        val ordered = s.cases.sortedWith(compareByDescending<PendingCase> { it.vip }.thenBy { it.id })
+        val ordered = engine.state.cases.sortedWith(compareByDescending<PendingCase> { it.vip }.thenBy { it.id })
         items(ordered, key = { it.id }) { pc ->
             if (pc.isEntry) {
                 EntryCaseCard(pc, engine, lang, onHint = { vm.useHint(pc.id) }) { accounts ->
@@ -126,6 +128,7 @@ fun ClientsScreen(vm: GameViewModel, engine: GameEngine, lang: Lang, tick: Long)
         }
         item(key = "tiers") {
             SectionCard(stringResource(R.string.tiers_title)) {
+                val s = engine.state
                 for (t in ClientTiers.all) {
                     val reached = s.reputation >= t.reputation
                     Row(verticalAlignment = Alignment.CenterVertically) {

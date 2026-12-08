@@ -1,5 +1,3 @@
-import org.jetbrains.kotlin.compose.compiler.gradle.ComposeFeatureFlag
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -45,13 +43,6 @@ android {
     buildFeatures {
         compose = true
     }
-}
-
-composeCompiler {
-    // El motor (GameEngine) cambia por dentro sin ser estado de Compose. Con el «strong skipping»
-    // (activo por defecto desde Kotlin 2.0.20), las funciones que lo reciben se saltaban porque el
-    // objeto es el mismo y la interfaz se quedaba congelada. Sin él, se redibujan en cada vuelta.
-    featureFlags = setOf(ComposeFeatureFlag.StrongSkipping.disabled())
 }
 
 dependencies {

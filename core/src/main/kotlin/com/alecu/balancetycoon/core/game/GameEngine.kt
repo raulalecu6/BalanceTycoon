@@ -73,7 +73,23 @@ enum class PayResult { OK, NOT_FOUND, ALREADY_PAID }
  * Hace avanzar el tiempo, factura los honorarios y genera todos los asientos.
  * No conoce Android: la app solo llama a [advance] y a las acciones del jugador.
  */
-class GameEngine(val state: GameState) {
+class GameEngine(initialState: GameState) {
+    private val current: GameState = initialState
+
+    /**
+     * Aviso opcional que se ejecuta cada vez que alguien lee [state]. La app lo conecta a un estado
+     * de Compose que cambia en cada vuelta del reloj: así Compose apunta qué partes de la pantalla
+     * dependen del motor y las vuelve a dibujar solas, aunque el motor sea siempre el mismo objeto.
+     */
+    var onRead: (() -> Unit)? = null
+
+    /** Estado completo de la partida (lo que se guarda). */
+    val state: GameState
+        get() {
+            onRead?.invoke()
+            return current
+        }
+
     private val ledger get() = state.ledger
 
     companion object {

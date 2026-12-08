@@ -128,7 +128,7 @@ private fun Summary(engine: GameEngine, lang: Lang, onOpenJournal: () -> Unit) {
         item(key = "recent") {
             SectionCard(stringResource(R.string.summary_recent)) {
                 Hint(stringResource(R.string.summary_recent_hint))
-                for (e in led.recent.asReversed().take(3)) {
+                for (e in engine.state.ledger.recent.asReversed().take(3)) {
                     Text(e.concept.get(lang), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     for (l in e.lines.sortedBy { if (it.debit > 0) 0 else 1 }) {
                         Text(
@@ -193,12 +193,12 @@ private fun EntryCard(e: JournalEntry, lang: Lang) {
 
 @Composable
 private fun GeneralLedger(engine: GameEngine, lang: Lang) {
-    val led = engine.state.ledger
-    val codes = led.accountsWithMovement()
+    val codes = engine.state.ledger.accountsWithMovement()
     LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         items(codes, key = { it }) { code ->
-            val bal = led.balance(code)
             SectionCard {
+                val led = engine.state.ledger
+                val bal = led.balance(code)
                 Text(accountLabel(code, lang), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                 Row(Modifier.fillMaxWidth()) {
                     Column(Modifier.weight(1f)) {

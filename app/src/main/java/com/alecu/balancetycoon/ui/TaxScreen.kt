@@ -36,8 +36,7 @@ import kotlin.math.abs
 
 @Composable
 fun TaxScreen(vm: GameViewModel, engine: GameEngine, lang: Lang, tick: Long) {
-    val s = engine.state
-    val led = s.ledger
+    // Cada tarjeta lee el motor por su cuenta (engine.state): así se redibuja sola con el reloj.
     LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         engine.distributionPreview()?.let { pv ->
             item(key = "distribution") {
@@ -76,6 +75,7 @@ fun TaxScreen(vm: GameViewModel, engine: GameEngine, lang: Lang, tick: Long) {
 
         item(key = "vat") {
             SectionCard(stringResource(R.string.tax_vat_title)) {
+                val led = engine.state.ledger
                 val output = led.natural("477")
                 val input = led.natural("472")
                 val prev = led.natural("4700")
@@ -92,6 +92,8 @@ fun TaxScreen(vm: GameViewModel, engine: GameEngine, lang: Lang, tick: Long) {
         }
 
         item(key = "is") {
+            val s = engine.state
+            val led = s.ledger
             val year = led.year
             val pyg = Reports.pyg(led)
             val sizeIncn = if (year == s.startYear) pyg.revenue else s.prevYearIncn
@@ -112,6 +114,7 @@ fun TaxScreen(vm: GameViewModel, engine: GameEngine, lang: Lang, tick: Long) {
 
         item(key = "owner") {
             SectionCard {
+                val s = engine.state
                 Text("💼 " + stringResource(R.string.owner_wealth, money(s.ownerWealth, lang)), fontWeight = FontWeight.SemiBold)
                 s.lastYear?.let { y ->
                     Hint(
@@ -123,7 +126,7 @@ fun TaxScreen(vm: GameViewModel, engine: GameEngine, lang: Lang, tick: Long) {
         }
 
         item(key = "history") {
-            val paid = s.obligations.filter { it.isPaid }.sortedByDescending { it.paidDay }.take(8)
+            val paid = engine.state.obligations.filter { it.isPaid }.sortedByDescending { it.paidDay }.take(8)
             if (paid.isNotEmpty()) {
                 SectionCard(stringResource(R.string.history_title)) {
                     for (o in paid) {

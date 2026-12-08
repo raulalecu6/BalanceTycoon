@@ -4,6 +4,7 @@ import android.app.Application
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
@@ -65,6 +66,22 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val _tick = MutableStateFlow(0L)
     val tick: StateFlow<Long> = _tick.asStateFlow()
 
+    /**
+     * Reloj de Compose. El motor es un objeto normal que cambia por dentro, así que Compose no se
+     * entera de sus cambios y, desde Kotlin 2 («strong skipping»), se saltaba las pantallas que lo
+     * reciben porque el objeto es siempre el mismo. Cada lectura del motor consulta este reloj
+     * (ver [GameEngine.onRead]): Compose apunta esa dependencia y, en cuanto el reloj avanza,
+     * vuelve a dibujar justo las partes que leen el motor, aunque estén dentro de una lista o una tarjeta.
+     */
+    private val clock = mutableLongStateOf(0L)
+    private val readClock: () -> Unit = { clock.longValue }
+
+    /** Conecta un motor nuevo al reloj de Compose antes de mostrarlo. */
+    private fun attach(e: GameEngine): GameEngine {
+        e.onRead = readClock
+        return e
+    }
+
     var offlineReport: OfflineReport? by mutableStateOf(null)
     var catchingUp: Boolean by mutableStateOf(false)
         private set
@@ -100,7 +117,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val saved = result.state
         startedFresh = result.discardedOldVersion
         val e = if (saved != null) GameEngine(saved) else newEngine()
-        engine = e
+        engine = attach(e)
         soundSeq = e.state.eventSeq
         if (saved != null && saved.lastSavedMillis > 0) {
             catchUp(e, (System.currentTimeMillis() - saved.lastSavedMillis) / 1000.0)
@@ -186,6 +203,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun bump() {
         _tick.value = _tick.value + 1
+        clock.longValue = clock.longValue + 1
     }
 
     // ───────────── Modo demostración (solo en la versión de pruebas) ─────────────
@@ -222,7 +240,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             e.advance(GameEngine.DAY_SECONDS)
             waited++
         }
-        engine = e
+        engine = attach(e)
         soundSeq = e.state.eventSeq
         offlineReport = null
         lastCase = null
@@ -408,7 +426,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val e = engine ?: return
         val name = newName.trim().ifEmpty { suggestedNextName() }
         val ng = e.prestige(name) ?: return
-        engine = ng
+        engine = attach(ng)
         soundSeq = ng.state.eventSeq
         lastCase = null
         tab = 0
@@ -442,7 +460,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun resetGame() {
         val e = newEngine()
         soundSeq = e.state.eventSeq
-        engine = e
+        engine = attach(e)
         offlineReport = null
         lastCase = null
         save()

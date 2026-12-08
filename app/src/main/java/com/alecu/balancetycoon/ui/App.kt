@@ -103,13 +103,13 @@ fun BalanceTycoonApp(vm: GameViewModel) {
                 containerColor = Palette.PanelDark,
                 topBar = {
                     TopBar(
-                        engine, lang, tick,
+                        engine, lang,
                         onReputation = { vm.selectTab(3) },
                         onOffices = { vm.playTap(); showOffices = true },
                         onSettings = { vm.playTap(); showSettings = true },
                     )
                 },
-                bottomBar = { BottomNav(vm, engine, tick) },
+                bottomBar = { BottomNav(vm, engine) },
                 snackbarHost = { SnackbarHost(snackbar) },
             ) { padding ->
                 Box(Modifier.padding(padding).fillMaxSize()) {
@@ -156,8 +156,7 @@ fun BalanceTycoonApp(vm: GameViewModel) {
 }
 
 @Composable
-@Suppress("UNUSED_PARAMETER") // tick: obliga a redibujar la barra en cada vuelta del bucle
-private fun TopBar(engine: GameEngine, lang: Lang, tick: Long, onReputation: () -> Unit, onOffices: () -> Unit, onSettings: () -> Unit) {
+private fun TopBar(engine: GameEngine, lang: Lang, onReputation: () -> Unit, onOffices: () -> Unit, onSettings: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -201,8 +200,7 @@ private fun TopBar(engine: GameEngine, lang: Lang, tick: Long, onReputation: () 
 }
 
 @Composable
-@Suppress("UNUSED_PARAMETER") // tick: obliga a redibujar la barra en cada vuelta del bucle
-private fun BottomNav(vm: GameViewModel, engine: GameEngine, tick: Long) {
+private fun BottomNav(vm: GameViewModel, engine: GameEngine) {
     val all = listOf(
         "🏢" to stringResource(R.string.tab_office),
         "👥" to stringResource(R.string.tab_staff),

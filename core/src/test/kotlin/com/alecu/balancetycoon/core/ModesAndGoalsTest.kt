@@ -181,4 +181,18 @@ class ModesAndGoalsTest {
         assertTrue("Los asientos del primer nivel tienen como mucho tres líneas", entries.all { it.lines.size <= 3 })
         assertTrue(entries.count { it.lines.size == 2 } >= 3)
     }
+
+    @Test
+    fun cadaLecturaDelEstadoAvisaALaInterfaz() {
+        val e = GameEngine.newGame(2026, seed = 7L)
+        var reads = 0
+        e.onRead = { reads++ }
+        e.state.day
+        e.cash()
+        assertTrue("Leer el estado, directamente o a través del motor, avisa a la interfaz", reads >= 2)
+        e.onRead = null
+        val before = reads
+        e.advance(GameEngine.DAY_SECONDS)
+        assertEquals("Sin interfaz conectada no se avisa a nadie", before, reads)
+    }
 }
